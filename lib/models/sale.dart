@@ -8,10 +8,13 @@ class Sale {
   });
 
   Map<String, dynamic> toMap() {
-    return {
+    final map = <String, dynamic>{
       'id': id,
-      'created_at': createdAt,
     };
+    if (createdAt != null) {
+      map['created_at'] = createdAt;
+    }
+    return map;
   }
 
   factory Sale.fromMap(Map<String, dynamic> map) {

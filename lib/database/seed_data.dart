@@ -1,10 +1,8 @@
 import '../models/product.dart';
 import '../models/sale.dart';
 import '../models/sale_item.dart';
-import '../models/app_settings.dart';
 import '../services/product_service.dart';
 import '../services/sale_service.dart';
-import '../services/app_settings_service.dart';
 
 class SeedData {
   static Future<void> seedDatabase() async {

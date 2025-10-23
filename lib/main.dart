@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'database/database_helper.dart';
+import 'database/seed_data.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await DatabaseHelper.instance.database;
+  await SeedData.seedDatabase();
   runApp(const MyApp());
 }
 

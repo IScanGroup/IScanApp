@@ -11,10 +11,9 @@ class SeedData {
     final productService = ProductService();
     final saleService = SaleService();
     final saleItemService = SaleItemService();
-    final appSettingsService = AppSettingsService();
 
-    final existingSettings = await appSettingsService.getSettings();
-    if (existingSettings != null && existingSettings.isInitialized) {
+    final existingProducts = await productService.getAll();
+    if (existingProducts.isNotEmpty) {
       return;
     }
 
@@ -268,12 +267,5 @@ class SeedData {
         }
       }
     }
-
-    await appSettingsService.create(
-      AppSettings(
-        storeName: 'My Store',
-        isInitialized: true,
-      ),
-    );
   }
 }

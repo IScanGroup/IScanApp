@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import '../models/product.dart';
 import '../models/sale.dart';
 import '../models/sale_item.dart';
@@ -22,6 +23,7 @@ class SeedData {
         description: 'Refreshing cola drink',
         price: 1.50,
         stockQuantity: 100,
+        icon: Icons.local_bar,
       ),
       Product(
         name: 'Pepsi 330ml',
@@ -29,6 +31,7 @@ class SeedData {
         description: 'Cola soft drink',
         price: 1.45,
         stockQuantity: 85,
+        icon: Icons.local_cafe,
       ),
       Product(
         name: 'Lay\'s Chips Original 150g',
@@ -36,6 +39,7 @@ class SeedData {
         description: 'Classic potato chips',
         price: 2.99,
         stockQuantity: 60,
+        icon: Icons.fastfood,
       ),
       Product(
         name: 'Oreo Cookies 154g',
@@ -43,6 +47,7 @@ class SeedData {
         description: 'Chocolate sandwich cookies',
         price: 3.49,
         stockQuantity: 45,
+        icon: Icons.cake,
       ),
       Product(
         name: 'KitKat 4 Finger 45g',
@@ -50,6 +55,7 @@ class SeedData {
         description: 'Chocolate wafer bar',
         price: 1.25,
         stockQuantity: 120,
+        icon: Icons.free_breakfast,
       ),
       Product(
         name: 'Red Bull 250ml',
@@ -57,6 +63,7 @@ class SeedData {
         description: 'Energy drink',
         price: 2.75,
         stockQuantity: 75,
+        icon: Icons.local_drink,
       ),
       Product(
         name: 'Pringles Original 165g',
@@ -64,6 +71,7 @@ class SeedData {
         description: 'Stackable potato crisps',
         price: 3.99,
         stockQuantity: 50,
+        icon: Icons.fastfood,
       ),
       Product(
         name: 'Snickers Bar 50g',
@@ -71,6 +79,7 @@ class SeedData {
         description: 'Chocolate peanut bar',
         price: 1.50,
         stockQuantity: 90,
+        icon: Icons.free_breakfast,
       ),
       Product(
         name: 'Mountain Dew 330ml',
@@ -78,6 +87,7 @@ class SeedData {
         description: 'Citrus soft drink',
         price: 1.55,
         stockQuantity: 80,
+        icon: Icons.local_bar,
       ),
       Product(
         name: 'Doritos Nacho Cheese 150g',
@@ -85,6 +95,7 @@ class SeedData {
         description: 'Tortilla chips',
         price: 3.25,
         stockQuantity: 55,
+        icon: Icons.fastfood,
       ),
       Product(
         name: 'Mars Bar 51g',
@@ -92,6 +103,7 @@ class SeedData {
         description: 'Chocolate caramel bar',
         price: 1.40,
         stockQuantity: 95,
+        icon: Icons.free_breakfast,
       ),
       Product(
         name: 'Sprite 330ml',
@@ -99,6 +111,7 @@ class SeedData {
         description: 'Lemon-lime soda',
         price: 1.45,
         stockQuantity: 70,
+        icon: Icons.local_bar,
       ),
       Product(
         name: 'M&M\'s Peanut 45g',
@@ -106,6 +119,7 @@ class SeedData {
         description: 'Peanut chocolate candies',
         price: 1.75,
         stockQuantity: 100,
+        icon: Icons.bubble_chart,
       ),
       Product(
         name: 'Cheetos Crunchy 150g',
@@ -113,6 +127,7 @@ class SeedData {
         description: 'Cheese flavored snacks',
         price: 3.15,
         stockQuantity: 65,
+        icon: Icons.fastfood,
       ),
       Product(
         name: 'Twix Bar 50g',
@@ -120,6 +135,7 @@ class SeedData {
         description: 'Cookie caramel chocolate bar',
         price: 1.60,
         stockQuantity: 85,
+        icon: Icons.free_breakfast,
       ),
       Product(
         name: 'Fanta Orange 330ml',
@@ -127,6 +143,7 @@ class SeedData {
         description: 'Orange flavored soda',
         price: 1.40,
         stockQuantity: 75,
+        icon: Icons.local_bar,
       ),
       Product(
         name: 'Ruffles Original 150g',
@@ -134,6 +151,7 @@ class SeedData {
         description: 'Ridged potato chips',
         price: 3.10,
         stockQuantity: 50,
+        icon: Icons.fastfood,
       ),
       Product(
         name: 'Milky Way Bar 58g',
@@ -141,6 +159,7 @@ class SeedData {
         description: 'Chocolate nougat bar',
         price: 1.35,
         stockQuantity: 80,
+        icon: Icons.free_breakfast,
       ),
       Product(
         name: 'Dr Pepper 330ml',
@@ -148,6 +167,7 @@ class SeedData {
         description: 'Unique blend soda',
         price: 1.50,
         stockQuantity: 60,
+        icon: Icons.local_bar,
       ),
       Product(
         name: 'Skittles Original 45g',
@@ -155,13 +175,22 @@ class SeedData {
         description: 'Fruit flavored candies',
         price: 1.55,
         stockQuantity: 110,
+        icon: Icons.bubble_chart,
       ),
     ];
 
-    final productIds = <int>[];
+    final createdProducts = <Product>[];
     for (var product in products) {
       final id = await productService.create(product);
-      productIds.add(id);
+      createdProducts.add(Product(
+        id: id,
+        name: product.name,
+        barcode: product.barcode,
+        description: product.description,
+        price: product.price,
+        stockQuantity: product.stockQuantity,
+        icon: product.icon,
+      ));
     }
 
     final salesData = [
@@ -242,24 +271,24 @@ class SeedData {
       for (var itemData in saleData['items'] as List) {
         final productIndex = itemData['productIndex'] as int;
         final quantity = itemData['quantity'] as int;
-        final product = products[productIndex];
+        final product = createdProducts[productIndex];
         final unitPrice = product.price;
         final subtotal = unitPrice * quantity;
 
         await saleItemService.create(
           SaleItem(
             saleId: saleId,
-            productId: productIds[productIndex],
+            product: product,
             quantity: quantity,
             unitPrice: unitPrice,
             subtotal: subtotal,
           ),
         );
 
-        final currentProduct = await productService.getById(productIds[productIndex]);
+        final currentProduct = await productService.getById(product.id!);
         if (currentProduct != null) {
           await productService.updateStock(
-            productIds[productIndex],
+            product.id!,
             currentProduct.stockQuantity - quantity,
           );
         }

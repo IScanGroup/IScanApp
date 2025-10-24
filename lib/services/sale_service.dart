@@ -2,6 +2,8 @@ import 'package:sqflite/sqflite.dart';
 import '../database/database_helper.dart';
 import '../models/sale.dart';
 import '../models/sale_item.dart';
+import '../models/product.dart';
+import '../services/product_service.dart';
 
 class SaleService {
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
@@ -56,7 +58,17 @@ class SaleItemService {
       where: 'sale_id = ?',
       whereArgs: [saleId],
     );
-    return maps.map((map) => SaleItem.fromMap(map)).toList();
+
+    final productService = ProductService();
+    final List<SaleItem> saleItems = [];
+
+    for (final map in maps) {
+      final product = await productService.getById(map['product_id'] as int);
+      if (product != null) {
+        saleItems.add(SaleItem.fromMap(map, product));
+      }
+    }
+    return saleItems;
   }
 
   Future<int> delete(int id) async {

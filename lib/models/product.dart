@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'dart:typed_data';
 
 class Product {
@@ -10,6 +11,7 @@ class Product {
   final Uint8List? productImage;
   final bool isActive;
   final String? createdAt;
+  final IconData? icon;
 
   Product({
     this.id,
@@ -21,6 +23,7 @@ class Product {
     this.productImage,
     this.isActive = true,
     this.createdAt,
+    this.icon,
   });
 
   Map<String, dynamic> toMap() {

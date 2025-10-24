@@ -1,7 +1,9 @@
+import 'package:iscan/models/product.dart';
+
 class SaleItem {
   final int? id;
   final int saleId;
-  final int productId;
+  final Product product;
   final int quantity;
   final double unitPrice;
   final double subtotal;
@@ -9,7 +11,7 @@ class SaleItem {
   SaleItem({
     this.id,
     required this.saleId,
-    required this.productId,
+    required this.product,
     required this.quantity,
     required this.unitPrice,
     required this.subtotal,
@@ -19,18 +21,18 @@ class SaleItem {
     return {
       'id': id,
       'sale_id': saleId,
-      'product_id': productId,
+      'product_id': product.id,
       'quantity': quantity,
       'unit_price': unitPrice,
       'subtotal': subtotal,
     };
   }
 
-  factory SaleItem.fromMap(Map<String, dynamic> map) {
+  factory SaleItem.fromMap(Map<String, dynamic> map, Product product) {
     return SaleItem(
       id: map['id'] as int?,
       saleId: map['sale_id'] as int,
-      productId: map['product_id'] as int,
+      product: product,
       quantity: map['quantity'] as int,
       unitPrice: map['unit_price'] as double,
       subtotal: map['subtotal'] as double,

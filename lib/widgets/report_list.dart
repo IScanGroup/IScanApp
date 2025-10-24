@@ -38,7 +38,7 @@ class ReportList extends StatelessWidget {
                     title: Text(report.title == 'Daily Sales' ? '${report.title} - ${report.date.month}/${report.date.day}' : report.title),
                     subtitle: Text(
                         '${report.date.year}-${report.date.month.toString().padLeft(2, '0')}-${report.date.day.toString().padLeft(2, '0')}'),
-                    trailing: Text('\$${report.totalSales.toStringAsFixed(2)}', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                    trailing: Text('₱${report.totalSales.toStringAsFixed(2)}', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                   );
                 },
                 body: _buildReportBody(context, report, provider),
@@ -78,7 +78,7 @@ class ReportList extends StatelessWidget {
                       'Daily Sales - ${dailyReport.date.month}/${dailyReport.date.day}'),
                   dense: true,
                   trailing: Text(
-                      '\$${dailyReport.totalSales.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                      '₱${dailyReport.totalSales.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
                 _buildSalesDataTable(dailyReport),
               ],
@@ -103,7 +103,7 @@ class ReportList extends StatelessWidget {
               title: Text(
                   'Week of ${weekStart.month.toString().padLeft(2, '0')}/${weekStart.day.toString().padLeft(2, '0')} - ${weekEnd.month.toString().padLeft(2, '0')}/${weekEnd.day.toString().padLeft(2, '0')}'),
               trailing: Text(
-                  '\$${weeklyReport.totalSales.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w500)),
+                  '₱${weeklyReport.totalSales.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w500)),
             ),
           );
         }).toList(),
@@ -142,8 +142,8 @@ class ReportList extends StatelessWidget {
                   ],
                 )),
                 DataCell(Text(item.quantity.toString())),
-                DataCell(Text('\$${item.unitPrice.toStringAsFixed(2)}')),
-                DataCell(Text('\$${item.subtotal.toStringAsFixed(2)}')),
+                DataCell(Text('₱${item.unitPrice.toStringAsFixed(2)}')),
+                DataCell(Text('₱${item.subtotal.toStringAsFixed(2)}')),
               ],
             );
           }).toList(),
@@ -160,7 +160,7 @@ class ReportList extends StatelessWidget {
         children: [
           Text('$label: ',
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          Text('\$${total.toStringAsFixed(2)}',
+          Text('₱${total.toStringAsFixed(2)}',
               style:
                   const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
         ],

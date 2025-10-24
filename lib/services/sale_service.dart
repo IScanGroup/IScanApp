@@ -33,6 +33,16 @@ class SaleService {
     return maps.map((map) => Sale.fromMap(map)).toList();
   }
 
+  Future<int> update(Sale sale) async {
+    final db = await _dbHelper.database;
+    return await db.update(
+      'sales',
+      sale.toMap(),
+      where: 'id = ?',
+      whereArgs: [sale.id],
+    );
+  }
+
   Future<int> delete(int id) async {
     final db = await _dbHelper.database;
     return await db.delete(

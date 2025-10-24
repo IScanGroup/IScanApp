@@ -19,8 +19,9 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: _createDB,
+      onUpgrade: _upgradeDB,
     );
   }
 
@@ -51,6 +52,7 @@ class DatabaseHelper {
     await db.execute('''
       CREATE TABLE sales (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        is_completed INTEGER NOT NULL DEFAULT 0,
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
       )
     ''');
@@ -77,6 +79,23 @@ class DatabaseHelper {
         updated_at TEXT DEFAULT CURRENT_TIMESTAMP
       )
     ''');
+  }
+
+  Future<void> _upgradeDB(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute('ALTER TABLE sales ADD COLUMN is_completed INTEGER NOT NULL DEFAULT 1');
+      
+      final sales = await db.query('sales', orderBy: 'created_at DESC', limit: 1);
+      if (sales.isNotEmpty) {
+        final mostRecentId = sales.first['id'] as int;
+        await db.update(
+          'sales',
+          {'is_completed': 0},
+          where: 'id = ?',
+          whereArgs: [mostRecentId],
+        );
+      }
+    }
   }
 
   Future<void> close() async {

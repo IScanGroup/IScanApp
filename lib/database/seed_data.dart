@@ -266,7 +266,7 @@ class SeedData {
     ];
 
     for (var saleData in salesData) {
-      final saleId = await saleService.create(Sale());
+      final saleId = await saleService.create(Sale(isCompleted: true));
       
       for (var itemData in saleData['items'] as List) {
         final productIndex = itemData['productIndex'] as int;

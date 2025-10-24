@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'database/database_helper.dart';
+import 'package:iscan/screens/home_screen.dart';
+import 'package:iscan/screens/sales_report_screen.dart';
 import 'screens/splash_screen.dart';
 
 void main() async {
@@ -25,6 +27,10 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
       ),
       home: const SplashScreen(),
+      routes: {
+        '/home': (context) => const HomeScreen(),
+        '/sales-report': (context) => const SalesReportScreen(),
+      },
     );
   }
 }

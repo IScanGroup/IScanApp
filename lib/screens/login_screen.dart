@@ -73,15 +73,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (passwordHash == auth.passwordHash) {
         if (!mounted) return;
         
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (context) => const Scaffold(
-              body: Center(
-                child: Text('Login Successful!\nHome Page Coming Soon...'),
-              ),
-            ),
-          ),
-        );
+        Navigator.of(context).pushReplacementNamed('/home');
       } else {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(

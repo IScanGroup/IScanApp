@@ -84,7 +84,7 @@ class ReportList extends StatelessWidget {
               ],
             ),
           );
-        }).toList(),
+        }),
         _buildTotalSalesRow('Total Weekly Sales', weeklyReport.totalSales),
       ],
     );
@@ -106,7 +106,7 @@ class ReportList extends StatelessWidget {
                   '\$${weeklyReport.totalSales.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w500)),
             ),
           );
-        }).toList(),
+        }),
         _buildTotalSalesRow('Total Monthly Sales', monthlyReport.totalSales),
       ],
     );

@@ -3,6 +3,7 @@ import 'package:crypto/crypto.dart';
 import 'dart:convert';
 import '../services/auth_service.dart';
 import '../services/app_settings_service.dart';
+import 'mainMenu.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -75,11 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
         
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(
-            builder: (context) => const Scaffold(
-              body: Center(
-                child: Text('Login Successful!\nHome Page Coming Soon...'),
-              ),
-            ),
+            builder: (context) => const MainMenuScreen(),
           ),
         );
       } else {

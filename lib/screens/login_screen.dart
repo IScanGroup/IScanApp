@@ -3,6 +3,7 @@ import 'package:crypto/crypto.dart';
 import 'dart:convert';
 import '../services/auth_service.dart';
 import '../services/app_settings_service.dart';
+import 'mainMenu.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -73,7 +74,11 @@ class _LoginScreenState extends State<LoginScreen> {
       if (passwordHash == auth.passwordHash) {
         if (!mounted) return;
         
-        Navigator.of(context).pushReplacementNamed('/home');
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) => const MainMenuScreen(),
+          ),
+        );
       } else {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(

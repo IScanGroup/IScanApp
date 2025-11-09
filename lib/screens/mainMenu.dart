@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/app_settings_service.dart';
+import 'configMenu.dart';
 
 class MainMenuScreen extends StatefulWidget {
   const MainMenuScreen({super.key});
@@ -10,7 +11,7 @@ class MainMenuScreen extends StatefulWidget {
 
 class _MainMenuScreenState extends State<MainMenuScreen> {
   String _storeName = 'Loading...';
-  int _selectedIndex = 0;
+  int _selectedIndex = 0; // Home is default (index 0)
 
   @override
   void initState() {
@@ -56,6 +57,23 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
       return;
     }
     
+    if (index == 2) {
+      // Profile - navigate to config menu with fade transition
+      Navigator.of(context).push(
+        PageRouteBuilder(
+          pageBuilder: (context, animation, secondaryAnimation) => const ConfigMenuScreen(),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            return FadeTransition(
+              opacity: animation,
+              child: child,
+            );
+          },
+          transitionDuration: const Duration(milliseconds: 300),
+        ),
+      );
+      return;
+    }
+    
     setState(() {
       _selectedIndex = index;
     });
@@ -63,10 +81,6 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
     if (index == 0) {
       // Home - already on home
       print('Home tapped');
-    } else if (index == 2) {
-      // Profile
-      print('Profile tapped');
-      // TODO: Navigate to profile
     }
   }
 
@@ -76,12 +90,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: const Color(0xFF148654),
-        leading: Builder(
-          builder: (context) => IconButton(
-            icon: const Icon(Icons.menu, color: Colors.white),
-            onPressed: () => Scaffold.of(context).openDrawer(),
-          ),
-        ),
+        automaticallyImplyLeading: false, // Remove hamburger menu
         title: Center(
           child: Image.asset(
             'assets/images/iSCANLogo.png',
@@ -99,75 +108,37 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
             },
           ),
         ),
-        actions: const [
-          // Empty container to keep logo centered
-          SizedBox(width: 48),
-        ],
-      ),
-      drawer: Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            DrawerHeader(
-              decoration: const BoxDecoration(
-                color: Color(0xFF148654),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Text(
-                    _storeName,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.home),
-              title: const Text('Home'),
-              onTap: () => Navigator.pop(context),
-            ),
-            ListTile(
-              leading: const Icon(Icons.settings),
-              title: const Text('Settings'),
-              onTap: () {
-                Navigator.pop(context);
-                // TODO: Navigate to settings
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.logout),
-              title: const Text('Logout'),
-              onTap: () {
-                Navigator.pop(context);
-                // TODO: Handle logout
-              },
-            ),
-          ],
-        ),
       ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
             children: [
-              // Welcome Text
-              const Padding(
-                padding: EdgeInsets.only(top: 8.0, bottom: 12.0),
-                child: Text(
-                  'Welcome to IScan!',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF148654),
-                  ),
+              // Greeting Text
+              Padding(
+                padding: const EdgeInsets.only(top: 8.0, bottom: 4.0),
+                child: Column(
+                  children: [
+                    Text(
+                      'Greetings, $_storeName',
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF148654),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Ready to manage your store?',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ],
                 ),
               ),
+              const SizedBox(height: 8),
               
               // Products Button (Big Square)
               Expanded(
@@ -215,20 +186,43 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
         ),
       ),
       bottomNavigationBar: _buildBottomNavigationBar(),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _onBottomNavTapped(1),
-        backgroundColor: const Color(0xFF148654),
-        child: Image.asset(
-          'assets/images/scanner.gif',
-          width: 40,
-          height: 40,
-          errorBuilder: (context, error, stackTrace) {
-            return const Icon(
-              Icons.qr_code_scanner,
+      floatingActionButton: Container(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF148654).withOpacity(0.5),
+              blurRadius: 20,
+              spreadRadius: 5,
+            ),
+          ],
+        ),
+        child: Container(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
               color: Colors.white,
-              size: 32,
-            );
-          },
+              width: 3,
+            ),
+          ),
+          child: FloatingActionButton(
+            onPressed: () => _onBottomNavTapped(1),
+            backgroundColor: const Color(0xFF148654),
+            elevation: 0,
+            shape: const CircleBorder(),
+            child: Image.asset(
+              'assets/images/scanner.gif',
+              width: 40,
+              height: 40,
+              errorBuilder: (context, error, stackTrace) {
+                return const Icon(
+                  Icons.qr_code_scanner,
+                  color: Colors.white,
+                  size: 32,
+                );
+              },
+            ),
+          ),
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,

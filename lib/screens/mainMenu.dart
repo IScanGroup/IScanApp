@@ -40,8 +40,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
   }
 
   void _onSalesReportTapped() {
-    print('Sales Report tapped');
-    // TODO: Navigate to Sales Report screen
+    Navigator.of(context).pushNamed('/sales-report');
   }
 
   void _onTransactionsTapped() {

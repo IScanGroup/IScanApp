@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/app_settings_service.dart';
 import 'configMenu.dart';
+import 'barcodescanner.dart';
 
 class MainMenuScreen extends StatefulWidget {
   const MainMenuScreen({super.key});
@@ -51,8 +52,9 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
   void _onBottomNavTapped(int index) {
     if (index == 1) {
       // Scanner button (center)
-      print('Scanner tapped');
-      // TODO: Open scanner
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (context) => BarcodeScannerPage()),
+      );
       return;
     }
     

@@ -29,7 +29,7 @@ class MyApp extends StatelessWidget {
       home: const SplashScreen(),
       routes: {
         '/home': (context) => const HomeScreen(),
-        '/sales-report': (context) => const SalesReportScreen(),
+        '/transaction-history': (context) => const SalesReportScreen(),
       },
     );
   }

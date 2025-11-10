@@ -165,7 +165,7 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
     
     switch (type) {
       case 'success':
-        backgroundColor = const Color(0xFF148654);
+        backgroundColor = const Color(0xFF188654);
         icon = Icons.check_circle;
         break;
       case 'error':
@@ -177,7 +177,7 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
         icon = Icons.info_outline;
         break;
       default:
-        backgroundColor = const Color(0xFF148654);
+        backgroundColor = const Color(0xFF188654);
         icon = Icons.check_circle;
     }
     
@@ -301,7 +301,7 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF148654),
+        backgroundColor: const Color(0xFF188654),
         automaticallyImplyLeading: false,
         title: const Center(
           child: Text(
@@ -417,7 +417,7 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
                           ),
                           const Icon(
                             Icons.edit,
-                            color: Color(0xFF148654),
+                            color: Color(0xFF188654),
                             size: 24,
                           ),
                         ],
@@ -442,7 +442,7 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
                         children: [
                           const Icon(
                             Icons.settings,
-                            color: Color(0xFF148654),
+                            color: Color(0xFF188654),
                             size: 28,
                           ),
                           const SizedBox(width: 16),
@@ -497,7 +497,7 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF148654).withOpacity(0.5),
+              color: const Color(0xFF188654).withOpacity(0.5),
               blurRadius: 20,
               spreadRadius: 5,
             ),
@@ -513,7 +513,7 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
           ),
           child: FloatingActionButton(
             onPressed: () => _onBottomNavTapped(1),
-            backgroundColor: const Color(0xFF148654),
+            backgroundColor: const Color(0xFF188654),
             elevation: 0,
             shape: const CircleBorder(),
             child: Image.asset(
@@ -561,7 +561,7 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
                   icon: Icon(
                     Icons.home,
                     color: _selectedIndex == 0 
-                        ? const Color(0xFF148654) 
+                        ? const Color(0xFF188654) 
                         : Colors.grey,
                     size: 28,
                   ),
@@ -578,7 +578,7 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
                   icon: Icon(
                     Icons.person,
                     color: _selectedIndex == 2 
-                        ? const Color(0xFF148654) 
+                        ? const Color(0xFF188654) 
                         : Colors.grey,
                     size: 28,
                   ),

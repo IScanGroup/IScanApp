@@ -273,7 +273,7 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
                     const SizedBox(width: 8),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green.shade600,
+                        backgroundColor: Color(0xFF188654),
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -323,7 +323,7 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
             child: Row(
               children: [
-                const Icon(Icons.shopping_cart, color: Colors.green),
+                const Icon(Icons.shopping_cart, color: Color(0xFF188654)),
                 const SizedBox(width: 8),
                 const Text(
                   'Current Transaction',

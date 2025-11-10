@@ -17,21 +17,14 @@ class SalesReportScreen extends StatelessWidget {
             headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
               return <Widget>[
                 SliverAppBar(
-                  title: const Text('Sales Report'),
+                  title: const Text('Transaction History'),
                   pinned: true,
                   floating: true,
-                  flexibleSpace: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Theme.of(context).colorScheme.primary,
-                          Theme.of(context).colorScheme.secondary,
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                    ),
-                  ),
+flexibleSpace: Container(
+                     decoration: const BoxDecoration(
+                       color: Color(0xFF188654),
+                     ),
+                   ),
                   bottom: const TabBar(
                     indicatorColor: Colors.white,
                     labelColor: Colors.white,

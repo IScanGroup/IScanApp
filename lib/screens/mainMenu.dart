@@ -41,12 +41,11 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
   }
 
   void _onSalesReportTapped() {
-    Navigator.of(context).pushNamed('/sales-report');
+    Navigator.of(context).pushNamed('/transaction-history');
   }
 
   void _onTransactionsTapped() {
-    print('Transactions tapped');
-    // TODO: Navigate to Transactions screen
+    Navigator.of(context).pushNamed('/transaction-history');
   }
 
   void _onBottomNavTapped(int index) {
@@ -90,7 +89,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF148654),
+        backgroundColor: const Color(0xFF188654),
         automaticallyImplyLeading: false, // Remove hamburger menu
         title: Center(
           child: Image.asset(
@@ -125,7 +124,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                       style: const TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF148654),
+                        color: Color(0xFF188654),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -192,7 +191,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF148654).withOpacity(0.5),
+              color: const Color(0xFF188654).withOpacity(0.5),
               blurRadius: 20,
               spreadRadius: 5,
             ),
@@ -208,7 +207,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
           ),
           child: FloatingActionButton(
             onPressed: () => _onBottomNavTapped(1),
-            backgroundColor: const Color(0xFF148654),
+            backgroundColor: const Color(0xFF188654),
             elevation: 0,
             shape: const CircleBorder(),
             child: Image.asset(
@@ -296,13 +295,13 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                 width: 50,
                 height: 50,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF148654).withOpacity(0.1),
+                  color: const Color(0xFF188654).withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
                   icon,
                   size: 30,
-                  color: const Color(0xFF148654),
+                  color: const Color(0xFF188654),
                 ),
               ),
               const SizedBox(height: 8),
@@ -352,7 +351,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                   icon: Icon(
                     Icons.home,
                     color: _selectedIndex == 0 
-                        ? const Color(0xFF148654) 
+                        ? const Color(0xFF188654) 
                         : Colors.grey,
                     size: 28,
                   ),
@@ -369,7 +368,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                   icon: Icon(
                     Icons.person,
                     color: _selectedIndex == 2 
-                        ? const Color(0xFF148654) 
+                        ? const Color(0xFF188654) 
                         : Colors.grey,
                     size: 28,
                   ),

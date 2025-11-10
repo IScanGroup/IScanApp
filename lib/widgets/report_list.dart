@@ -23,47 +23,54 @@ class ReportList extends StatelessWidget {
           return Center(child: Text('No ${type.toString().split('.').last} reports found.'));
         }
 
-        return SingleChildScrollView(
-          child: ExpansionPanelList(
-            expansionCallback: (int index, bool isExpanded) {
-              provider.toggleExpansion(type, index);
-            },
-            children: reports.asMap().entries.map<ExpansionPanel>((entry) {
-              int index = entry.key;
-              Report report = entry.value;
-
-              return ExpansionPanel(
-                headerBuilder: (BuildContext context, bool isExpanded) {
-                  return ListTile(
-                    title: Text(report.title == 'Daily Sales' ? '${report.title} - ${report.date.month}/${report.date.day}' : report.title),
-                    subtitle: Text(
-                        '${report.date.year}-${report.date.month.toString().padLeft(2, '0')}-${report.date.day.toString().padLeft(2, '0')}'),
-                    trailing: Text('₱${report.totalSales.toStringAsFixed(2)}', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-                  );
-                },
-                body: _buildReportBody(context, report, provider),
-                isExpanded: expandedList[index],
-              );
-            }).toList(),
-          ),
+        return ListView.builder(
+          itemCount: reports.length,
+          itemBuilder: (context, index) {
+            final report = reports[index];
+            return ExpansionPanelList(
+              expansionCallback: (panelIndex, isExpanded) {
+                provider.toggleExpansion(type, index);
+              },
+              children: [
+                ExpansionPanel(
+                  headerBuilder: (BuildContext context, bool isExpanded) {
+                    return ListTile(
+                      title: Text(report.title == 'Daily Sales'
+                          ? '${report.title} - ${report.date.month}/${report.date.day}'
+                          : report.title),
+                      subtitle: Text(
+                          '${report.date.year}-${report.date.month.toString().padLeft(2, '0')}-${report.date.day.toString().padLeft(2, '0')}'),
+                      trailing: Text('₱${report.totalSales.toStringAsFixed(2)}',
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(fontWeight: FontWeight.bold)),
+                    );
+                  },
+                   body: _buildReportBody(context, report, provider, expandedList[index]),
+                   isExpanded: expandedList[index],
+                ),
+              ],
+            );
+          },
         );
       },
     );
   }
 
-  Widget _buildReportBody(BuildContext context, Report report, ReportProvider provider) {
+  Widget _buildReportBody(BuildContext context, Report report, ReportProvider provider, bool isExpanded) {
     if (report.title.contains('Weekly')) {
       final dailyReportsForWeek = provider.getDailyReportsForWeek(report);
-      return _buildWeeklyReportBody(dailyReportsForWeek, report);
+      return _buildWeeklyReportBody(dailyReportsForWeek, report, isExpanded);
     } else if (report.title.contains('Monthly')) {
       final weeklyReportsForMonth = provider.getWeeklyReportsForMonth(report);
-      return _buildMonthlyReportBody(weeklyReportsForMonth, report);
+      return _buildMonthlyReportBody(weeklyReportsForMonth, report, isExpanded);
     } else {
-      return _buildDailyReportBody(report);
+      return _buildDailyReportBody(report, isExpanded);
     }
   }
 
-  Widget _buildWeeklyReportBody(List<Report> dailyReports, Report weeklyReport) {
+  Widget _buildWeeklyReportBody(List<Report> dailyReports, Report weeklyReport, bool isExpanded) {
     return Column(
       children: [
         ...dailyReports.map((dailyReport) {
@@ -80,7 +87,7 @@ class ReportList extends StatelessWidget {
                   trailing: Text(
                       '₱${dailyReport.totalSales.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
-                _buildSalesDataTable(dailyReport),
+                _buildSalesDataTable(dailyReport, isExpanded),
               ],
             ),
           );
@@ -90,7 +97,7 @@ class ReportList extends StatelessWidget {
     );
   }
 
-  Widget _buildMonthlyReportBody(List<Report> weeklyReports, Report monthlyReport) {
+  Widget _buildMonthlyReportBody(List<Report> weeklyReports, Report monthlyReport, bool isExpanded) {
     return Column(
       children: [
         ...weeklyReports.map((weeklyReport) {
@@ -99,11 +106,16 @@ class ReportList extends StatelessWidget {
           return Card(
             elevation: 1,
             margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-            child: ListTile(
-              title: Text(
-                  'Week of ${weekStart.month.toString().padLeft(2, '0')}/${weekStart.day.toString().padLeft(2, '0')} - ${weekEnd.month.toString().padLeft(2, '0')}/${weekEnd.day.toString().padLeft(2, '0')}'),
-              trailing: Text(
-                  '₱${weeklyReport.totalSales.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w500)),
+            child: Column(
+              children: [
+                ListTile(
+                  title: Text(
+                      'Week of ${weekStart.month.toString().padLeft(2, '0')}/${weekStart.day.toString().padLeft(2, '0')} - ${weekEnd.month.toString().padLeft(2, '0')}/${weekEnd.day.toString().padLeft(2, '0')}'),
+                  trailing: Text(
+                      '₱${weeklyReport.totalSales.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w500)),
+                ),
+                _buildSalesDataTable(weeklyReport, isExpanded),
+              ],
             ),
           );
         }),
@@ -112,16 +124,17 @@ class ReportList extends StatelessWidget {
     );
   }
 
-  Widget _buildDailyReportBody(Report report) {
+  Widget _buildDailyReportBody(Report report, bool isExpanded) {
     return Column(
       children: [
-        _buildSalesDataTable(report),
+        _buildSalesDataTable(report, isExpanded),
         _buildTotalSalesRow('Total Sales', report.totalSales),
       ],
     );
   }
 
-  Widget _buildSalesDataTable(Report report) {
+  Widget _buildSalesDataTable(Report report, bool isExpanded) {
+    if (!isExpanded) return const SizedBox.shrink();
     return Column(
       children: report.sales.map((sale) {
         return DataTable(

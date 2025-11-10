@@ -25,30 +25,41 @@ class ReportService {
     // Generate daily reports for the last 28 days
     for (int i = 0; i < 28; i++) {
       final date = now.subtract(Duration(days: i));
-      final dailySalesCount = random.nextInt(5) + 1; // 1 to 5 sales per day
+      final salesForDay = <Sale>[];
+      final salesCount = random.nextInt(3) + 1; // 1 to 3 sales transactions for the day
 
-      for (int j = 0; j < dailySalesCount; j++) {
+      for (int j = 0; j < salesCount; j++) {
         final saleTime = date.copyWith(hour: random.nextInt(12) + 9, minute: random.nextInt(60));
-        final saleItems = [
-          SaleItem(
-            id: (i * 10) + j,
-            saleId: 1000 + (i * 10) + j,
-            product: products[random.nextInt(products.length)],
-            quantity: random.nextInt(5) + 1,
-            unitPrice: products[random.nextInt(products.length)].price,
-            subtotal: (random.nextInt(5) + 1) * products[random.nextInt(products.length)].price,
-          ),
-        ];
-        final sale = Sale(id: 1000 + (i * 10) + j, items: saleItems, createdAt: saleTime.toIso8601String());
-        final dailyTotal = saleItems.fold(0.0, (sum, item) => sum + item.subtotal);
+        final itemsInSale = random.nextInt(4) + 1; // 1 to 5 items per sale
+        final saleItems = <SaleItem>[];
 
+        for (int k = 0; k < itemsInSale; k++) {
+          final product = products[random.nextInt(products.length)];
+          final quantity = random.nextInt(3) + 1;
+          final unitPrice = product.price;
+          final subtotal = quantity * unitPrice;
+
+          saleItems.add(SaleItem(
+            id: (i * 100) + (j * 10) + k,
+            saleId: 1000 + (i * 10) + j,
+            product: product,
+            quantity: quantity,
+            unitPrice: unitPrice,
+            subtotal: subtotal,
+          ));
+        }
+        salesForDay.add(Sale(id: 1000 + (i * 10) + j, items: saleItems, createdAt: saleTime.toIso8601String()));
+      }
+
+      if (salesForDay.isNotEmpty) {
+        final dailyTotal = salesForDay.expand((s) => s.items).fold(0.0, (sum, item) => sum + item.subtotal);
         dailyReports.add(Report(
-          id: (i * 10) + j,
+          id: i,
           title: 'Daily Sales',
-          description: 'Sales for ${saleTime.toIso8601String()}',
-          date: saleTime,
+          description: 'Sales for ${date.toIso8601String().substring(0, 10)}',
+          date: date,
           totalSales: dailyTotal,
-          sales: [sale],
+          sales: salesForDay,
         ));
       }
     }

@@ -177,6 +177,14 @@ class SeedData {
         stockQuantity: 110,
         icon: Icons.bubble_chart,
       ),
+      Product(
+        name: 'Tiger Vanilla 45g',
+        barcode: '7622300743000',
+        description: 'Energy Biscuit',
+        price: 10.00,
+        stockQuantity: 110,
+        icon: Icons.bubble_chart,
+      ),
     ];
 
     final createdProducts = <Product>[];

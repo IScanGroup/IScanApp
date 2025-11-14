@@ -20,37 +20,43 @@ class ReportList extends StatelessWidget {
         final expandedList = provider.expansionStateFor(type);
 
         if (reports.isEmpty) {
-          return Center(child: Text('No ${type.toString().split('.').last} reports found.'));
+          return Center(
+            child: Text('No ${type.toString().split('.').last} reports found.'),
+          );
         }
 
         return ListView.builder(
+          padding: const EdgeInsets.all(12),
           itemCount: reports.length,
           itemBuilder: (context, index) {
             final report = reports[index];
-            return ExpansionPanelList(
-              expansionCallback: (panelIndex, isExpanded) {
-                provider.toggleExpansion(type, index);
-              },
-              children: [
-                ExpansionPanel(
-                  headerBuilder: (BuildContext context, bool isExpanded) {
-                    return ListTile(
-                      title: Text(report.title == 'Daily Sales'
-                          ? '${report.title} - ${report.date.month}/${report.date.day}'
-                          : report.title),
-                      subtitle: Text(
-                          '${report.date.year}-${report.date.month.toString().padLeft(2, '0')}-${report.date.day.toString().padLeft(2, '0')}'),
-                      trailing: Text('₱${report.totalSales.toStringAsFixed(2)}',
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
-                              ?.copyWith(fontWeight: FontWeight.bold)),
-                    );
-                  },
-                   body: _buildReportBody(context, report, provider, expandedList[index]),
-                   isExpanded: expandedList[index],
-                ),
-              ],
+
+            return Card(
+              margin: const EdgeInsets.symmetric(vertical: 8),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              elevation: 4,
+              shadowColor: Colors.black26,
+              child: ExpansionPanelList(
+                elevation: 0,
+                expandedHeaderPadding: EdgeInsets.zero,
+                dividerColor: Colors.transparent,
+                animationDuration: const Duration(milliseconds: 200),
+                expansionCallback: (panelIndex, isExpanded) {
+                  provider.toggleExpansion(type, index);
+                },
+                children: [
+                  ExpansionPanel(
+                    backgroundColor: Colors.white,
+                    isExpanded: expandedList[index],
+                    canTapOnHeader: true,
+                    headerBuilder: (_, __) => _buildHeader(report),
+                    body: _buildReportBody(
+                        context, report, provider, expandedList[index]),
+                  )
+                ],
+              ),
             );
           },
         );
@@ -58,124 +64,281 @@ class ReportList extends StatelessWidget {
     );
   }
 
-  Widget _buildReportBody(BuildContext context, Report report, ReportProvider provider, bool isExpanded) {
+  // -----------------------------------------------------------
+  //            HEADER (CLEAN + FIXED)
+  // -----------------------------------------------------------
+
+  Widget _buildHeader(Report report) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  report.title == 'Daily Sales'
+                      ? "${report.title} – ${report.date.month}/${report.date.day}"
+                      : report.title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+              ),
+              Text(
+                "₱${report.totalSales.toStringAsFixed(2)}",
+                style:
+                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            "${report.date.year}-${report.date.month.toString().padLeft(2, '0')}-${report.date.day.toString().padLeft(2, '0')}",
+            style: const TextStyle(fontSize: 14, color: Colors.black54),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // -----------------------------------------------------------
+  //            BODY BUILDER
+  // -----------------------------------------------------------
+
+  Widget _buildReportBody(BuildContext context, Report report,
+      ReportProvider provider, bool isExpanded) {
     if (report.title.contains('Weekly')) {
-      final dailyReportsForWeek = provider.getDailyReportsForWeek(report);
-      return _buildWeeklyReportBody(dailyReportsForWeek, report, isExpanded);
-    } else if (report.title.contains('Monthly')) {
-      final weeklyReportsForMonth = provider.getWeeklyReportsForMonth(report);
-      return _buildMonthlyReportBody(weeklyReportsForMonth, report, isExpanded);
-    } else {
-      return _buildDailyReportBody(report, isExpanded);
+      final dailyList = provider.getDailyReportsForWeek(report);
+      return _buildWeekly(report, dailyList, isExpanded);
     }
+
+    if (report.title.contains('Monthly')) {
+      final weeklyList = provider.getWeeklyReportsForMonth(report);
+      return _buildMonthly(report, weeklyList, provider, isExpanded);
+    }
+
+    return _buildDaily(report, isExpanded);
   }
 
-  Widget _buildWeeklyReportBody(List<Report> dailyReports, Report weeklyReport, bool isExpanded) {
+  Widget _buildDaily(Report report, bool isExpanded) {
     return Column(
       children: [
-        ...dailyReports.map((dailyReport) {
-          return Card(
+        _buildItems(report, isExpanded),
+        _buildTotal("Total Sales", report.totalSales),
+      ],
+    );
+  }
+
+  // -----------------------------------------------------------
+  //            WEEKLY SECTION
+  // -----------------------------------------------------------
+
+  Widget _buildWeekly(
+      Report weeklyReport, List<Report> dailyReports, bool isExpanded) {
+    return Column(
+      children: [
+        ...dailyReports.map(
+          (daily) => Card(
+            margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             elevation: 2,
-            margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ListTile(
-                  title: Text(
-                      'Daily Sales - ${dailyReport.date.month}/${dailyReport.date.day}'),
-                  dense: true,
-                  trailing: Text(
-                      '₱${dailyReport.totalSales.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                ),
-                _buildSalesDataTable(dailyReport, isExpanded),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "DAILY SALES – ${daily.date.month}/${daily.date.day}",
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 15),
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        "${daily.date.year}-${daily.date.month.toString().padLeft(2, '0')}-${daily.date.day.toString().padLeft(2, '0')}",
+                        style: const TextStyle(fontSize: 13),
+                      ),
+                      Text(
+                        "₱${daily.totalSales.toStringAsFixed(2)}",
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  _buildItems(daily, isExpanded),
+                ],
+              ),
             ),
-          );
-        }),
-        _buildTotalSalesRow('Total Weekly Sales', weeklyReport.totalSales),
+          ),
+        ),
+        _buildTotal("Total Weekly Sales", weeklyReport.totalSales),
       ],
     );
   }
 
-  Widget _buildMonthlyReportBody(List<Report> weeklyReports, Report monthlyReport, bool isExpanded) {
+  // -----------------------------------------------------------
+  //            MONTHLY SECTION
+  // -----------------------------------------------------------
+
+  Widget _buildMonthly(Report monthly, List<Report> weeklyList,
+      ReportProvider provider, bool isExpanded) {
     return Column(
       children: [
-        ...weeklyReports.map((weeklyReport) {
-          DateTime weekStart = weeklyReport.date;
-          DateTime weekEnd = weekStart.add(const Duration(days: 6));
+        ...weeklyList.map((week) {
+          final dailyInWeek = provider.getDailyReportsForWeek(week);
+
           return Card(
-            elevation: 1,
-            margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-            child: Column(
-              children: [
-                ListTile(
-                  title: Text(
-                      'Week of ${weekStart.month.toString().padLeft(2, '0')}/${weekStart.day.toString().padLeft(2, '0')} - ${weekEnd.month.toString().padLeft(2, '0')}/${weekEnd.day.toString().padLeft(2, '0')}'),
-                  trailing: Text(
-                      '₱${weeklyReport.totalSales.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w500)),
-                ),
-                _buildSalesDataTable(weeklyReport, isExpanded),
-              ],
+            margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+            elevation: 2,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12)),
+            child: Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "WEEKLY SALES – ${week.date.month}/${week.date.day}",
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 15),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        "${week.date.year}-${week.date.month.toString().padLeft(2, '0')}-${week.date.day.toString().padLeft(2, '0')}",
+                      ),
+                      Text(
+                        "₱${week.totalSales.toStringAsFixed(2)}",
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  // DAILY INSIDE WEEK
+                  ...dailyInWeek.map((daily) {
+                    return Container(
+                      margin: const EdgeInsets.symmetric(vertical: 4),
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.grey[50],
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "DAILY SALES – ${daily.date.month}/${daily.date.day}",
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w600),
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                "${daily.date.year}-${daily.date.month.toString().padLeft(2, '0')}-${daily.date.day.toString().padLeft(2, '0')}",
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                              Text(
+                                "₱${daily.totalSales.toStringAsFixed(2)}",
+                                style:
+                                    const TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          _buildItems(daily, isExpanded),
+                        ],
+                      ),
+                    );
+                  }),
+                ],
+              ),
             ),
           );
         }),
-        _buildTotalSalesRow('Total Monthly Sales', monthlyReport.totalSales),
+        _buildTotal("Total Monthly Sales", monthly.totalSales),
       ],
     );
   }
 
-  Widget _buildDailyReportBody(Report report, bool isExpanded) {
-    return Column(
-      children: [
-        _buildSalesDataTable(report, isExpanded),
-        _buildTotalSalesRow('Total Sales', report.totalSales),
-      ],
-    );
-  }
+  // -----------------------------------------------------------
+  //            ITEMS LIST (only when expanded)
+  // -----------------------------------------------------------
 
-  Widget _buildSalesDataTable(Report report, bool isExpanded) {
+  Widget _buildItems(Report report, bool isExpanded) {
     if (!isExpanded) return const SizedBox.shrink();
+
     return Column(
-      children: report.sales.map((sale) {
-        return DataTable(
-          columns: const [
-            DataColumn(label: Text('Item')),
-            DataColumn(label: Text('Qty')),
-            DataColumn(label: Text('Price')),
-            DataColumn(label: Text('Subtotal')),
-          ],
-          rows: sale.items.map((item) {
-            return DataRow(
-              cells: [
-                DataCell(Row(
-                  children: [
-                    Icon(item.product.icon ?? Icons.shopping_cart, size: 16),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(item.product.name, overflow: TextOverflow.ellipsis)),
-                  ],
-                )),
-                DataCell(Text(item.quantity.toString())),
-                DataCell(Text('₱${item.unitPrice.toStringAsFixed(2)}')),
-                DataCell(Text('₱${item.subtotal.toStringAsFixed(2)}')),
-              ],
-            );
-          }).toList(),
+      children: report.sales.expand((sale) => sale.items).map((item) {
+        return Container(
+          margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Colors.grey[50],
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: const [
+              BoxShadow(
+                  color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "${item.product.name} (×${item.quantity})",
+                style: const TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text("Price: ₱${item.unitPrice.toStringAsFixed(2)}"),
+                  Text(
+                    "Subtotal: ₱${item.subtotal.toStringAsFixed(2)}",
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+            ],
+          ),
         );
       }).toList(),
     );
   }
 
-  Widget _buildTotalSalesRow(String label, double total) {
+  // -----------------------------------------------------------
+  //            TOTAL
+  // -----------------------------------------------------------
+
+  Widget _buildTotal(String label, double total) {
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Text('$label: ',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          Text('₱${total.toStringAsFixed(2)}',
-              style:
-                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          Text(
+            "$label: ",
+            style: const TextStyle(
+                fontWeight: FontWeight.bold, fontSize: 16),
+          ),
+          Text(
+            "₱${total.toStringAsFixed(2)}",
+            style: const TextStyle(
+                fontWeight: FontWeight.bold, fontSize: 16),
+          ),
         ],
       ),
     );

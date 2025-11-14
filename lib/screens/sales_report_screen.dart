@@ -14,30 +14,34 @@ class SalesReportScreen extends StatelessWidget {
         length: 3,
         child: Scaffold(
           body: NestedScrollView(
-            headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
-              return <Widget>[
+            headerSliverBuilder: (context, innerBoxIsScrolled) {
+              return [
                 SliverAppBar(
                   title: const Text('Transaction History'),
                   pinned: true,
                   floating: true,
-flexibleSpace: Container(
-                     decoration: const BoxDecoration(
-                       color: Color(0xFF188654),
-                     ),
-                   ),
-                  bottom: const TabBar(
-                    indicatorColor: Colors.white,
-                    labelColor: Colors.white,
-                    unselectedLabelColor: Colors.white70,
-                    tabs: [
-                      Tab(text: 'Daily'),
-                      Tab(text: 'Weekly'),
-                      Tab(text: 'Monthly'),
-                    ],
+                  backgroundColor: const Color(0xFF188654),
+
+                  bottom: PreferredSize(
+                    preferredSize: const Size.fromHeight(48),
+                    child: Container(
+                      color: const Color(0xFF188654), // ensures no white strip
+                      child: const TabBar(
+                        indicatorColor: Colors.white,
+                        labelColor: Colors.white,
+                        unselectedLabelColor: Colors.white70,
+                        tabs: [
+                          Tab(text: 'Daily'),
+                          Tab(text: 'Weekly'),
+                          Tab(text: 'Monthly'),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ];
             },
+
             body: const TabBarView(
               children: [
                 ReportList(type: ReportType.Daily),

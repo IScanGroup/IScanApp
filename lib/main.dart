@@ -3,10 +3,12 @@ import 'database/database_helper.dart';
 import 'package:iscan/screens/home_screen.dart';
 import 'package:iscan/screens/sales_report_screen.dart';
 import 'screens/splash_screen.dart';
+import 'database/seed_data.dart'; // tala
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await DatabaseHelper.instance.database;
+  await SeedData.seedDatabase(); // tala
   runApp(const MyApp());
 }
 

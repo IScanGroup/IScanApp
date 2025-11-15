@@ -201,106 +201,53 @@ class SeedData {
       ));
     }
 
-    final salesData = [
-      {
-        'items': [
-          {'productIndex': 0, 'quantity': 2},
-          {'productIndex': 2, 'quantity': 1},
-          {'productIndex': 4, 'quantity': 3},
-        ]
-      },
-      {
-        'items': [
-          {'productIndex': 1, 'quantity': 1},
-          {'productIndex': 5, 'quantity': 2},
-        ]
-      },
-      {
-        'items': [
-          {'productIndex': 3, 'quantity': 2},
-          {'productIndex': 7, 'quantity': 1},
-          {'productIndex': 9, 'quantity': 1},
-          {'productIndex': 12, 'quantity': 2},
-        ]
-      },
-      {
-        'items': [
-          {'productIndex': 6, 'quantity': 1},
-          {'productIndex': 11, 'quantity': 3},
-        ]
-      },
-      {
-        'items': [
-          {'productIndex': 8, 'quantity': 2},
-          {'productIndex': 13, 'quantity': 1},
-          {'productIndex': 16, 'quantity': 1},
-        ]
-      },
-      {
-        'items': [
-          {'productIndex': 10, 'quantity': 4},
-          {'productIndex': 14, 'quantity': 2},
-          {'productIndex': 19, 'quantity': 3},
-        ]
-      },
-      {
-        'items': [
-          {'productIndex': 15, 'quantity': 2},
-          {'productIndex': 17, 'quantity': 1},
-        ]
-      },
-      {
-        'items': [
-          {'productIndex': 0, 'quantity': 1},
-          {'productIndex': 4, 'quantity': 2},
-          {'productIndex': 7, 'quantity': 2},
-        ]
-      },
-      {
-        'items': [
-          {'productIndex': 2, 'quantity': 2},
-          {'productIndex': 6, 'quantity': 1},
-          {'productIndex': 12, 'quantity': 1},
-          {'productIndex': 18, 'quantity': 2},
-        ]
-      },
-      {
-        'items': [
-          {'productIndex': 1, 'quantity': 3},
-          {'productIndex': 3, 'quantity': 1},
-          {'productIndex': 5, 'quantity': 1},
-        ]
-      },
-    ];
-
-    for (var saleData in salesData) {
-      final saleId = await saleService.create(Sale(isCompleted: true));
-      
-      for (var itemData in saleData['items'] as List) {
-        final productIndex = itemData['productIndex'] as int;
-        final quantity = itemData['quantity'] as int;
-        final product = createdProducts[productIndex];
-        final unitPrice = product.price;
-        final subtotal = unitPrice * quantity;
-
-        await saleItemService.create(
-          SaleItem(
-            saleId: saleId,
-            product: product,
-            quantity: quantity,
-            unitPrice: unitPrice,
-            subtotal: subtotal,
-          ),
-        );
-
-        final currentProduct = await productService.getById(product.id!);
-        if (currentProduct != null) {
-          await productService.updateStock(
-            product.id!,
-            currentProduct.stockQuantity - quantity,
+    // Seed sales for the last 7 days
+    final now = DateTime.now();
+    final random = ValueNotifier(DateTime.now().millisecondsSinceEpoch);
+    final numDays = 7;
+    final salesPerDay = 4;
+    final itemsPerSale = 3;
+    final productCount = createdProducts.length;
+    for (int dayOffset = 0; dayOffset < numDays; dayOffset++) {
+      final day = now.subtract(Duration(days: dayOffset));
+      for (int saleNum = 0; saleNum < salesPerDay; saleNum++) {
+        // Randomize sale time within the day
+        final saleTime = day.add(Duration(hours: 8 + saleNum * 2, minutes: saleNum * 7));
+        // Create sale with custom createdAt
+        final sale = Sale(isCompleted: true, createdAt: saleTime.toIso8601String());
+        final saleId = await saleService.create(sale);
+        // Pick 3 random products for this sale
+        final usedIndexes = <int>{};
+        for (int itemNum = 0; itemNum < itemsPerSale; itemNum++) {
+          int productIndex;
+          do {
+            productIndex = (random.value + dayOffset + saleNum + itemNum) % productCount;
+            random.value += 13;
+          } while (usedIndexes.contains(productIndex));
+          usedIndexes.add(productIndex);
+          final product = createdProducts[productIndex];
+          final quantity = 1 + ((random.value + itemNum) % 3); // 1-3
+          final unitPrice = product.price;
+          final subtotal = unitPrice * quantity;
+          await saleItemService.create(
+            SaleItem(
+              saleId: saleId,
+              product: product,
+              quantity: quantity,
+              unitPrice: unitPrice,
+              subtotal: subtotal,
+            ),
           );
+          final currentProduct = await productService.getById(product.id!);
+          if (currentProduct != null) {
+            await productService.updateStock(
+              product.id!,
+              currentProduct.stockQuantity - quantity,
+            );
+          }
         }
       }
     }
+
   }
 }

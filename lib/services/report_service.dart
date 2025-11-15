@@ -1,6 +1,6 @@
-import 'package:iscan/models/report.dart';
-import 'package:iscan/models/sale.dart';
-import 'package:iscan/services/sale_service.dart';
+import 'package:IScan/models/report.dart';
+import 'package:IScan/models/sale.dart';
+import 'package:IScan/services/sale_service.dart';
 
 class ReportService {
   final SaleService _saleService = SaleService();

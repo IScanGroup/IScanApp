@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:toastification/toastification.dart';
-import 'package:iscan/models/product.dart';
-import 'package:iscan/models/sale.dart';
-import 'package:iscan/models/sale_item.dart';
-import 'package:iscan/services/barcode_scanner_list_service.dart';
+import 'package:IScan/models/product.dart';
+import 'package:IScan/models/sale.dart';
+import 'package:IScan/models/sale_item.dart';
+import 'package:IScan/services/barcode_scanner_list_service.dart';
 
 class BarcodeScannerPage extends StatefulWidget {
   const BarcodeScannerPage({super.key});

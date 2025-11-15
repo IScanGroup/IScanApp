@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:iscan/models/report.dart';
-import 'package:iscan/providers/report_provider.dart';
+import 'package:IScan/models/report.dart';
+import 'package:IScan/providers/report_provider.dart';
 import 'package:provider/provider.dart';
 
 class ReportList extends StatelessWidget {

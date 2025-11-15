@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:iscan/models/report.dart';
-import 'package:iscan/services/report_service.dart';
+import 'package:IScan/models/report.dart';
+import 'package:IScan/services/report_service.dart';
 
 enum ReportType { Daily, Weekly, Monthly }
 

@@ -1,5 +1,5 @@
-import 'package:iscan/models/sale_item.dart';
-import 'package:iscan/models/product.dart';
+import 'package:IScan/models/sale_item.dart';
+import 'package:IScan/models/product.dart';
 
 class Sale {
   final int? id;

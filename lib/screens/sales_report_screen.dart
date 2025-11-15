@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:iscan/providers/report_provider.dart';
-import 'package:iscan/widgets/report_list.dart';
+import 'package:IScan/providers/report_provider.dart';
+import 'package:IScan/widgets/report_list.dart';
 import 'package:provider/provider.dart';
 
 class SalesReportScreen extends StatelessWidget {

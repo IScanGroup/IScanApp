@@ -1,4 +1,4 @@
-import 'package:iscan/models/product.dart';
+import 'package:IScan/models/product.dart';
 
 class SaleItem {
   final int? id;

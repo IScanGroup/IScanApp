@@ -1,4 +1,4 @@
-import 'package:iscan/models/sale.dart';
+import 'package:IScan/models/sale.dart';
 
 class Report {
   final int id;

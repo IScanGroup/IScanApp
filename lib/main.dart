@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'database/database_helper.dart';
 import 'package:IScan/screens/home_screen.dart';
 import 'package:IScan/screens/sales_report_screen.dart';
+import 'package:IScan/screens/product_list.dart';
 import 'screens/splash_screen.dart';
 import 'database/seed_data.dart'; // tala
 
@@ -29,10 +30,11 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
       ),
       home: const SplashScreen(),
-      routes: {
-        '/home': (context) => const HomeScreen(),
-        '/transaction-history': (context) => const SalesReportScreen(),
-      },
+       routes: {
+         '/home': (context) => const HomeScreen(),
+         '/transaction-history': (context) => const SalesReportScreen(),
+         '/products': (context) => ProductListScreen(),
+       },
     );
   }
 }

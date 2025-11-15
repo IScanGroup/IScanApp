@@ -35,6 +35,14 @@ class HomeScreen extends StatelessWidget {
               },
             ),
             ListTile(
+              leading: const Icon(Icons.inventory_2),
+              title: const Text('Products'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.pushNamed(context, '/products');
+              },
+            ),
+            ListTile(
               leading: const Icon(Icons.bar_chart),
               title: const Text('Sales Report'),
               onTap: () {

@@ -36,8 +36,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
   }
 
   void _onProductsTapped() {
-    print('Products tapped');
-    // TODO: Navigate to Products screen
+    Navigator.of(context).pushNamed('/products');
   }
 
   void _onSalesReportTapped() {

@@ -206,43 +206,41 @@ class _ProductListScreenState extends State<ProductListScreen> {
         'Barcode: ${p.barcode}\nQty: ${p.stockQuantity} • Price: ${p.price.toStringAsFixed(2)}',
       ),
       isThreeLine: true,
-      trailing: SizedBox(
-        width: 140,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            IconButton(
-              icon: const Icon(Icons.remove_circle_outline),
-              tooltip: 'Decrease by 1',
-              onPressed: () async {
-                if (p.id == null) return;
-                final newQty = (p.stockQuantity - 1).clamp(0, 1 << 31);
-                await _service.updateStock(p.id!, newQty);
-                _loadProducts();
-              },
-            ),
-            IconButton(
-              icon: const Icon(Icons.add_circle_outline),
-              tooltip: 'Increase by 1',
-              onPressed: () async {
-                if (p.id == null) return;
-                final newQty = p.stockQuantity + 1;
-                await _service.updateStock(p.id!, newQty);
-                _loadProducts();
-              },
-            ),
-            PopupMenuButton<int>(
-              onSelected: (v) {
-                if (v == 1) _adjustQuantityDialog(p, setAbsolute: false);
-                if (v == 2) _adjustQuantityDialog(p, setAbsolute: true);
-              },
-              itemBuilder: (context) => const [
-                PopupMenuItem(value: 1, child: Text('Manual adjust')),
-                PopupMenuItem(value: 2, child: Text('Set absolute')),
-              ],
-            ),
-          ],
-        ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          IconButton(
+            icon: const Icon(Icons.remove_circle_outline),
+            tooltip: 'Decrease by 1',
+            onPressed: () async {
+              if (p.id == null) return;
+              final newQty = (p.stockQuantity - 1).clamp(0, 1 << 31);
+              await _service.updateStock(p.id!, newQty);
+              _loadProducts();
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.add_circle_outline),
+            tooltip: 'Increase by 1',
+            onPressed: () async {
+              if (p.id == null) return;
+              final newQty = p.stockQuantity + 1;
+              await _service.updateStock(p.id!, newQty);
+              _loadProducts();
+            },
+          ),
+          PopupMenuButton<int>(
+            onSelected: (v) {
+              if (v == 1) _adjustQuantityDialog(p, setAbsolute: false);
+              if (v == 2) _adjustQuantityDialog(p, setAbsolute: true);
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(value: 1, child: Text('Manual adjust')),
+              PopupMenuItem(value: 2, child: Text('Set absolute')),
+            ],
+          ),
+        ],
       ),
       onTap: () => _showProductDetails(p),
     );

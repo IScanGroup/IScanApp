@@ -4,12 +4,6 @@ import 'package:flutter/material.dart';
 import '../models/product.dart';
 import '../services/product_service.dart';
 
-/// ProductList screen: simple inventory manager
-/// Features:
-/// - List all products
-/// - Add new product (owner supplies barcode)
-/// - Quick increment/decrement quantity
-/// - Manual adjustment (enter amount to add or set)
 class ProductListScreen extends StatefulWidget {
   const ProductListScreen({super.key});
 
@@ -111,7 +105,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
                   productImage: null,
                 );
 
-                // Capture navigator and messenger before async gap to avoid use_build_context_synchronously lint
                 final navigator = Navigator.of(context);
                 final messenger = ScaffoldMessenger.of(context);
 
@@ -150,9 +143,13 @@ class _ProductListScreenState extends State<ProductListScreen> {
         content: Form(
           key: formKey,
           child: TextFormField(
-            decoration: InputDecoration(labelText: setAbsolute ? 'New quantity for ${p.name}' : 'Amount to add (use negative to subtract)'),
+            decoration: InputDecoration(
+              labelText: setAbsolute ? 'New quantity for ${p.name}' : 'Amount to add (use negative to subtract)',
+            ),
             keyboardType: TextInputType.number,
-            validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : (int.tryParse(v) == null ? 'Invalid' : null),
+            validator: (v) => (v == null || v.trim().isEmpty)
+                ? 'Required'
+                : (int.tryParse(v) == null ? 'Invalid' : null),
             onSaved: (v) => qtyText = v!.trim(),
           ),
         ),
@@ -193,6 +190,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
   Widget _buildTile(Product p) {
     final image = p.productImage;
     Widget leading;
+
     if (image != null) {
       leading = CircleAvatar(backgroundImage: MemoryImage(image));
     } else if (p.icon != null) {
@@ -204,7 +202,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
     return ListTile(
       leading: leading,
       title: Text(p.name),
-      subtitle: Text('Barcode: ${p.barcode}\nQty: ${p.stockQuantity} • Price: ${p.price.toStringAsFixed(2)}'),
+      subtitle: Text(
+        'Barcode: ${p.barcode}\nQty: ${p.stockQuantity} • Price: ${p.price.toStringAsFixed(2)}',
+      ),
       isThreeLine: true,
       trailing: SizedBox(
         width: 140,
@@ -233,15 +233,12 @@ class _ProductListScreenState extends State<ProductListScreen> {
             ),
             PopupMenuButton<int>(
               onSelected: (v) {
-                if (v == 1) {
-                  _adjustQuantityDialog(p, setAbsolute: false);
-                } else if (v == 2) {
-                  _adjustQuantityDialog(p, setAbsolute: true);
-                }
+                if (v == 1) _adjustQuantityDialog(p, setAbsolute: false);
+                if (v == 2) _adjustQuantityDialog(p, setAbsolute: true);
               },
               itemBuilder: (context) => const [
-                PopupMenuItem(value: 1, child: Text('Manual adjust')), 
-                PopupMenuItem(value: 2, child: Text('Set absolute')), 
+                PopupMenuItem(value: 1, child: Text('Manual adjust')),
+                PopupMenuItem(value: 2, child: Text('Set absolute')),
               ],
             ),
           ],
@@ -266,7 +263,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
             const SizedBox(height: 8),
             Text('Price: ${p.price.toStringAsFixed(2)}'),
             const SizedBox(height: 8),
-            if (p.description != null) Text('Description: ${p.description}')
+            if (p.description != null) Text('Description: ${p.description}'),
           ],
         ),
         actions: [
@@ -279,36 +276,63 @@ class _ProductListScreenState extends State<ProductListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Inventory'),
-      ),
-      body: FutureBuilder<List<Product>>(
-        future: _productsFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
-          }
-          final products = snapshot.data ?? [];
-          if (products.isEmpty) {
-            return const Center(child: Text('No products yet. Use the + button to add.'));
-          }
-          return RefreshIndicator(
-            onRefresh: () async => _loadProducts(),
-            child: ListView.separated(
-              physics: const AlwaysScrollableScrollPhysics(),
-              itemCount: products.length,
-              separatorBuilder: (context, i) => const Divider(height: 1),
-              itemBuilder: (context, i) => _buildTile(products[i]),
+      // REMOVED APPBAR — replaced with green header
+
+      body: Column(
+        children: [
+          // GREEN HEADER
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+            color: Colors.green,
+            child: const Text(
+              "Inventory",
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          );
-        },
+          ),
+
+          // BODY
+          Expanded(
+            child: FutureBuilder<List<Product>>(
+              future: _productsFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.hasError) {
+                  return Center(child: Text('Error: ${snapshot.error}'));
+                }
+
+                final products = snapshot.data ?? [];
+                if (products.isEmpty) {
+                  return const Center(
+                    child: Text('No products yet. Use the + button to add.'),
+                  );
+                }
+
+                return RefreshIndicator(
+                  onRefresh: () async => _loadProducts(),
+                  child: ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    itemCount: products.length,
+                    separatorBuilder: (context, i) => const Divider(height: 1),
+                    itemBuilder: (context, i) => _buildTile(products[i]),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
+
       floatingActionButton: FloatingActionButton(
         onPressed: _showAddProductDialog,
         tooltip: 'Add product',
+        backgroundColor: Colors.green,
         child: const Icon(Icons.add),
       ),
     );

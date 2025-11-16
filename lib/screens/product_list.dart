@@ -321,7 +321,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
           ],
         ),
         subtitle: Text(
-          'Barcode: ${p.barcode}\nQty: ${p.stockQuantity} • Price: ${p.price.toStringAsFixed(2)}',
+          'Barcode: ${p.barcode}\nQty: ${p.stockQuantity} \nPrice: ₱${p.price.toStringAsFixed(2)}',
           style: TextStyle(color: isInactive ? Colors.grey : null),
         ),
         isThreeLine: true,
@@ -374,7 +374,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
             const SizedBox(height: 8),
             Text('Quantity: ${p.stockQuantity}'),
             const SizedBox(height: 8),
-            Text('Price: ${p.price.toStringAsFixed(2)}'),
+            Text('Price:₱ ${p.price.toStringAsFixed(2)}'),
             const SizedBox(height: 8),
             if (p.description != null) Text('Description: ${p.description}'),
           ],
@@ -392,24 +392,33 @@ class _ProductListScreenState extends State<ProductListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // REMOVED APPBAR — replaced with green header
       body: Column(
         children: [
-          // GREEN HEADER
+          // GREEN HEADER with back arrow
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
-            color: Colors.green,
-            child: const Text(
-              "Inventory",
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
+            color: const Color(0xFF178552),
+            child: Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.arrow_back, color: Colors.white),
+                  onPressed: () {
+                    Navigator.pop(context); // go back
+                  },
+                ),
+                const SizedBox(width: 8),
+                const Text(
+                  "Inventory",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
             ),
           ),
-
           // BODY
           Expanded(
             child: FutureBuilder<List<Product>>(
@@ -447,8 +456,11 @@ class _ProductListScreenState extends State<ProductListScreen> {
       floatingActionButton: FloatingActionButton(
         onPressed: _showAddProductDialog,
         tooltip: 'Add product',
-        backgroundColor: Colors.green,
-        child: const Icon(Icons.add),
+        backgroundColor: const Color(0xFF178552),
+        child: const Icon(
+          Icons.add,
+          color: Colors.white,
+        ),
       ),
     );
   }

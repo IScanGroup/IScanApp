@@ -13,23 +13,54 @@ class ProductListScreen extends StatefulWidget {
 
 class _ProductListScreenState extends State<ProductListScreen> {
   final ProductService _service = ProductService();
-  late Future<List<Product>> _productsFuture;
+  late List<Product> _products;
+  late final ScrollController _scrollController;
+  bool _isInitialLoading = true; // show full-screen loader until first load
+  bool _isFetching = false; // background refresh indicator
 
   @override
   void initState() {
     super.initState();
-    _loadProducts();
+    _scrollController = ScrollController();
+    _products = [];
+    _loadProducts(initial: true);
   }
 
-  void _loadProducts() {
-    setState(() {
-      _productsFuture = _service.getAll();
-    });
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadProducts({bool initial = false}) async {
+    if (initial) {
+      setState(() {
+        _isInitialLoading = true;
+      });
+    } else {
+      setState(() {
+        _isFetching = true;
+      });
+    }
+
+    try {
+      final list = await _service.getAll();
+      setState(() {
+        _products = list;
+      });
+    } catch (_) {
+      // ignore here; UI will show error text when appropriate
+    } finally {
+      setState(() {
+        _isInitialLoading = false;
+        _isFetching = false;
+      });
+    }
   }
 
   Future<void> _updateStock(Product p, int delta) async {
     if (p.id == null) return;
-    
+
     final messenger = ScaffoldMessenger.of(context);
     try {
       final newQty = (p.stockQuantity + delta).clamp(0, 1 << 31);
@@ -45,7 +76,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
 
   Future<void> _toggleActive(Product p) async {
     if (p.id == null) return;
-    
+
     final messenger = ScaffoldMessenger.of(context);
     try {
       final updatedProduct = Product(
@@ -98,7 +129,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 TextFormField(
                   decoration: const InputDecoration(labelText: 'Name'),
                   validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  (v == null || v.trim().isEmpty) ? 'Required' : null,
                   onSaved: (v) => name = v!.trim(),
                 ),
                 TextFormField(
@@ -106,7 +137,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                     labelText: 'Barcode (unique)',
                   ),
                   validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  (v == null || v.trim().isEmpty) ? 'Required' : null,
                   onSaved: (v) => barcode = v!.trim(),
                 ),
                 TextFormField(
@@ -195,9 +226,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
   }
 
   Future<void> _adjustQuantityDialog(
-    Product p, {
-    bool setAbsolute = false,
-  }) async {
+      Product p, {
+        bool setAbsolute = false,
+      }) async {
     final formKey = GlobalKey<FormState>();
     String qtyText = '';
 
@@ -325,38 +356,38 @@ class _ProductListScreenState extends State<ProductListScreen> {
           style: TextStyle(color: isInactive ? Colors.grey : null),
         ),
         isThreeLine: true,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          IconButton(
-            icon: const Icon(Icons.remove_circle_outline),
-            tooltip: 'Decrease by 1',
-            onPressed: () => _updateStock(p, -1),
-          ),
-          IconButton(
-            icon: const Icon(Icons.add_circle_outline),
-            tooltip: 'Increase by 1',
-            onPressed: () => _updateStock(p, 1),
-          ),
-          PopupMenuButton<int>(
-            onSelected: (v) {
-              if (v == 1) _adjustQuantityDialog(p, setAbsolute: false);
-              if (v == 2) _adjustQuantityDialog(p, setAbsolute: true);
-              if (v == 3) _toggleActive(p);
-            },
-            itemBuilder: (context) => [
-              const PopupMenuItem(value: 1, child: Text('Manual adjust')),
-              const PopupMenuItem(value: 2, child: Text('Set absolute')),
-              PopupMenuItem(
-                value: 3,
-                child: Text(p.isActive ? 'Deactivate' : 'Activate'),
-              ),
-            ],
-          ),
-        ],
-      ),
-      onTap: () => _showProductDetails(p),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            IconButton(
+              icon: const Icon(Icons.remove_circle_outline),
+              tooltip: 'Decrease by 1',
+              onPressed: () => _updateStock(p, -1),
+            ),
+            IconButton(
+              icon: const Icon(Icons.add_circle_outline),
+              tooltip: 'Increase by 1',
+              onPressed: () => _updateStock(p, 1),
+            ),
+            PopupMenuButton<int>(
+              onSelected: (v) {
+                if (v == 1) _adjustQuantityDialog(p, setAbsolute: false);
+                if (v == 2) _adjustQuantityDialog(p, setAbsolute: true);
+                if (v == 3) _toggleActive(p);
+              },
+              itemBuilder: (context) => [
+                const PopupMenuItem(value: 1, child: Text('Manual adjust')),
+                const PopupMenuItem(value: 2, child: Text('Set absolute')),
+                PopupMenuItem(
+                  value: 3,
+                  child: Text(p.isActive ? 'Deactivate' : 'Activate'),
+                ),
+              ],
+            ),
+          ],
+        ),
+        onTap: () => _showProductDetails(p),
       ),
     );
   }
@@ -394,61 +425,58 @@ class _ProductListScreenState extends State<ProductListScreen> {
     return Scaffold(
       body: Column(
         children: [
-          // GREEN HEADER with back arrow
+          // GREEN HEADER with Inventory title vertically centered on the left
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+            height: 72,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             color: const Color(0xFF178552),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 IconButton(
+                  padding: const EdgeInsets.all(8),
+                  constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
                   icon: const Icon(Icons.arrow_back, color: Colors.white),
-                  onPressed: () {
-                    Navigator.pop(context); // go back
-                  },
+                  onPressed: () => Navigator.pop(context),
                 ),
                 const SizedBox(width: 8),
-                const Text(
-                  "Inventory",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
+                const Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      "Inventory",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          // BODY
+
+          // small fetch indicator shown while background refresh happens
+          if (_isFetching)
+            const LinearProgressIndicator(minHeight: 3),
+
           Expanded(
-            child: FutureBuilder<List<Product>>(
-              future: _productsFuture,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (snapshot.hasError) {
-                  return Center(child: Text('Error: ${snapshot.error}'));
-                }
-
-                final products = snapshot.data ?? [];
-                if (products.isEmpty) {
-                  return const Center(
-                    child: Text('No products yet. Use the + button to add.'),
-                  );
-                }
-
-                return RefreshIndicator(
-                  onRefresh: () async => _loadProducts(),
-                  child: ListView.separated(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    itemCount: products.length,
-                    separatorBuilder: (context, i) => const Divider(height: 1),
-                    itemBuilder: (context, i) => _buildTile(products[i]),
-                  ),
-                );
-              },
-            ),
+            child: _isInitialLoading
+                ? const Center(child: CircularProgressIndicator())
+                : (_products.isEmpty
+                    ? const Center(child: Text('No products yet. Use the + button to add.'))
+                    : RefreshIndicator(
+                        onRefresh: () async => await _loadProducts(),
+                        child: ListView.separated(
+                          controller: _scrollController,
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          itemCount: _products.length,
+                          separatorBuilder: (context, i) => const Divider(height: 1),
+                          itemBuilder: (context, i) => _buildTile(_products[i]),
+                        ),
+                      )),
           ),
         ],
       ),

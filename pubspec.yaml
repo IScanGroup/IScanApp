@@ -43,7 +43,8 @@ dependencies:
   shared_preferences: ^2.2.2
   mobile_scanner: ^7.1.3
   toastification: ^3.0.3
-  
+  audioplayers: ^5.2.1
+
 
 dev_dependencies:
   flutter_test:
@@ -73,6 +74,10 @@ flutter:
     - assets/images/iSCANLogo.png
     - assets/images/productsIcons.png
     - assets/images/scanner.gif
+    - assets/audio/error-08-206492.mp3
+    - assets/audio/Barcode scanner beep sound (sound effect) 4.mp3
+    - assets/audio/confirmation-upward sound effect __ confirmation button.mp3
+
 
 flutter_icons:
   android: true

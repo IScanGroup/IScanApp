@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:toastification/toastification.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:IScan/models/product.dart';
 import 'package:IScan/models/sale.dart';
 import 'package:IScan/models/sale_item.dart';
@@ -15,6 +16,12 @@ class BarcodeScannerPage extends StatefulWidget {
 
 class _BarcodeScannerPageState extends State<BarcodeScannerPage>
     with SingleTickerProviderStateMixin {
+  final AudioPlayer _audioPlayer = AudioPlayer();
+
+  Future<void> _playSound(String assetFile) async {
+    await _audioPlayer.play(AssetSource(assetFile));
+  }
+
   late final MobileScannerController cameraController;
   bool _isDialogVisible = false;
   bool _isProcessing = false;
@@ -227,6 +234,7 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
       final product = await _scannerService.getProductByBarcode(barcode);
 
       if (product == null) {
+        await _playSound('audio/error-08-206492.mp3');
         _showErrorToast('Product not found for barcode: $barcode');
         return;
       }
@@ -251,9 +259,9 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
         currentQuantity,
       );
 
-      if (quantity != null && quantity > 0) {
-        await _addOrUpdateSaleItem(product, quantity, existingItemIndex);
-      }
+       if (quantity != null && quantity > 0) {
+         await _addOrUpdateSaleItem(product, quantity, existingItemIndex);
+       }
     } catch (e) {
       _showErrorToast('Error scanning product: $e');
     } finally {
@@ -290,6 +298,7 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
         });
       }
 
+      await _playSound('audio/confirmation-upward sound effect __ confirmation button.mp3');
       _showSuccessToast('Added ${product.name} x$quantity');
     } catch (e) {
       _showErrorToast('Error adding item: $e');
@@ -304,6 +313,9 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
     final TextEditingController quantityController = TextEditingController(
       text: currentQuantity > 0 ? currentQuantity.toString() : '1',
     );
+
+    // Play beep sound right before showing the dialog
+    await _playSound('audio/Barcode scanner beep sound (sound effect) 4.mp3');
 
     return showDialog<int>(
       context: context,
@@ -530,7 +542,9 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
                 const Spacer(),
                 if (_saleItems.isNotEmpty)
                   ElevatedButton.icon(
-                    onPressed: _confirmSale,
+                     onPressed: () async {
+                                     await _confirmSale();
+                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.green.shade600,
                       foregroundColor: Colors.white,
@@ -737,20 +751,21 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
       print('🚀 Starting sale confirmation process...');
       final success = await _scannerService.confirmSale(sale);
       
-      if (success) {
-        _showSuccessToast('Sale confirmed successfully!');
-        
-        // Debug: Check all sales after confirmation
-        await _scannerService.debugAllSales();
-        
-        setState(() {
-          _saleItems.clear();
-          _currentSale = null;
-        });
-        await _initializeSale();
-      } else {
-        _showErrorToast('Failed to confirm sale');
-      }
+       if (success) {
+         await _playSound('audio/confirmation-upward sound effect __ confirmation button.mp3');
+         _showSuccessToast('Sale confirmed successfully!');
+         
+         // Debug: Check all sales after confirmation
+         await _scannerService.debugAllSales();
+         
+         setState(() {
+           _saleItems.clear();
+           _currentSale = null;
+         });
+         await _initializeSale();
+       } else {
+         _showErrorToast('Failed to confirm sale');
+       }
     } catch (e) {
       print('❌ Error in _confirmSale: $e');
       _showErrorToast('Error confirming sale: $e');
@@ -996,6 +1011,7 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
   }
 
   void _showErrorToast(String message) {
+    _playSound('audio/error-08-206492.mp3');
     toastification.show(
       context: context,
       type: ToastificationType.error,

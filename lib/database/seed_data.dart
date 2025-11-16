@@ -185,6 +185,14 @@ class SeedData {
         stockQuantity: 110,
         icon: Icons.bubble_chart,
       ),
+      Product(
+        name: 'Topps Sarap 390g',
+        barcode: '4800434001132',
+        description: 'Combo',
+        price: 120.00,
+        stockQuantity: 110,
+        icon: Icons.bubble_chart,
+      ),
     ];
 
     final createdProducts = <Product>[];

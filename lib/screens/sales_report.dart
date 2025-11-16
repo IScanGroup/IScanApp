@@ -2,13 +2,65 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:IScan/providers/report_provider.dart';
-import 'package:IScan/widgets/report_list.dart';
 import 'package:IScan/models/report.dart';
 
-class SalesReport extends StatelessWidget {
+class SalesReportScreen extends StatelessWidget {
+  const SalesReportScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (context) => ReportProvider(),
+      child: DefaultTabController(
+        length: 3,
+        child: Scaffold(
+          body: NestedScrollView(
+            headerSliverBuilder: (context, innerBoxIsScrolled) {
+              return [
+                SliverAppBar(
+                  title: const Text('Sales Report'),
+                  pinned: true,
+                  floating: true,
+                  backgroundColor: const Color(0xFF188654),
+
+                  bottom: PreferredSize(
+                    preferredSize: const Size.fromHeight(48),
+                    child: Container(
+                      color: const Color(0xFF188654),
+                      child: const TabBar(
+                        indicatorColor: Colors.white,
+                        labelColor: Colors.white,
+                        unselectedLabelColor: Colors.white70,
+                        tabs: [
+                          Tab(text: 'Daily'),
+                          Tab(text: 'Weekly'),
+                          Tab(text: 'Monthly'),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ];
+            },
+
+            body: TabBarView(
+              children: [
+                SalesChart(type: ReportType.Daily),
+                SalesChart(type: ReportType.Weekly),
+                SalesChart(type: ReportType.Monthly),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class SalesChart extends StatelessWidget {
   final ReportType type;
 
-  const SalesReport({super.key, required this.type});
+  const SalesChart({super.key, required this.type});
 
   @override
   Widget build(BuildContext context) {
@@ -20,30 +72,19 @@ class SalesReport extends StatelessWidget {
 
         final reports = List<Report>.from(provider.reportsFor(type));
 
-        return Column(
-          children: [
-            // Chart area
-            Padding(
-              padding: const EdgeInsets.all(12.0),
-              child: Card(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                elevation: 2,
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  width: double.infinity,
-                  height: 220,
-                  child: reports.isEmpty
-                      ? Center(child: Text('No ${type.toString().split('.').last} data to display'))
-                      : _buildLineChart(reports, type),
-                ),
-              ),
+        return Padding(
+          padding: const EdgeInsets.all(12.0),
+          child: Card(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            elevation: 2,
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              width: double.infinity,
+              child: reports.isEmpty
+                  ? Center(child: Text('No ${type.toString().split('.').last} data to display'))
+                  : _buildLineChart(reports, type),
             ),
-
-            // List area (re-uses existing ReportList for expanded items)
-            Expanded(
-              child: ReportList(type: type),
-            ),
-          ],
+          ),
         );
       },
     );
@@ -115,7 +156,6 @@ class SalesReport extends StatelessWidget {
       case ReportType.Daily:
         return '${date.month}/${date.day}';
       case ReportType.Weekly:
-        // Show week start month/day
         return '${date.month}/${date.day}';
       case ReportType.Monthly:
         return '${date.month}/${date.year.toString().substring(2)}';

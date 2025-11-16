@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:IScan/providers/report_provider.dart';
-import 'package:IScan/screens/sales_report.dart';
+import 'package:IScan/widgets/report_list.dart';
 import 'package:provider/provider.dart';
 
-class SalesReportScreen extends StatelessWidget {
-  const SalesReportScreen({super.key});
+class TransactionHistoryScreen extends StatelessWidget {
+  const TransactionHistoryScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +25,7 @@ class SalesReportScreen extends StatelessWidget {
                   bottom: PreferredSize(
                     preferredSize: const Size.fromHeight(48),
                     child: Container(
-                      color: const Color(0xFF188654), // ensures no white strip
+                      color: const Color(0xFF188654),
                       child: const TabBar(
                         indicatorColor: Colors.white,
                         labelColor: Colors.white,
@@ -44,10 +44,9 @@ class SalesReportScreen extends StatelessWidget {
 
             body: TabBarView(
               children: [
-                // New composite screen for each tab: chart + list
-                SalesReport(type: ReportType.Daily),
-                SalesReport(type: ReportType.Weekly),
-                SalesReport(type: ReportType.Monthly),
+                ReportList(type: ReportType.Daily),
+                ReportList(type: ReportType.Weekly),
+                ReportList(type: ReportType.Monthly),
               ],
             ),
           ),
@@ -56,5 +55,3 @@ class SalesReportScreen extends StatelessWidget {
     );
   }
 }
-
-// (sales_report.dart is imported at top)

@@ -3,8 +3,12 @@ import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:crypto/crypto.dart';
+import 'dart:convert';
 import '../services/app_settings_service.dart';
+import '../services/auth_service.dart';
 import '../models/app_settings.dart';
+import '../models/auth.dart';
 import 'mainMenu.dart';
 import 'login_screen.dart';
 
@@ -231,8 +235,135 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
   }
 
   void _resetPassword() {
-    // TODO: Navigate to reset password screen
-    _showTopNotification('Reset Password feature coming soon', type: 'info');
+    final formKey = GlobalKey<FormState>();
+    final TextEditingController currentPasswordController = TextEditingController();
+    final TextEditingController newPasswordController = TextEditingController();
+    final TextEditingController confirmPasswordController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Reset Password'),
+          content: Form(
+            key: formKey,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextFormField(
+                    controller: currentPasswordController,
+                    obscureText: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Current Password',
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.lock_outline),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your current password';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: newPasswordController,
+                    obscureText: true,
+                    decoration: const InputDecoration(
+                      labelText: 'New Password',
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.lock),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter a new password';
+                      }
+                      if (value.length < 4) {
+                        return 'Password must be at least 4 characters';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: confirmPasswordController,
+                    obscureText: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Confirm New Password',
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.lock),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please confirm your new password';
+                      }
+                      if (value != newPasswordController.text) {
+                        return 'Passwords do not match';
+                      }
+                      return null;
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                if (formKey.currentState?.validate() ?? false) {
+                  await _handlePasswordReset(
+                    currentPasswordController.text,
+                    newPasswordController.text,
+                  );
+                  if (mounted) {
+                    Navigator.pop(context);
+                  }
+                }
+              },
+              child: const Text('Reset Password'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _handlePasswordReset(String currentPassword, String newPassword) async {
+    try {
+      final authService = AuthService();
+      final auth = await authService.getAuth();
+      
+      if (auth == null) {
+        _showTopNotification('Authentication error', type: 'error');
+        return;
+      }
+
+      // Verify current password
+      final currentHash = sha256.convert(utf8.encode(currentPassword)).toString();
+      if (currentHash != auth.passwordHash) {
+        _showTopNotification('Current password is incorrect', type: 'error');
+        return;
+      }
+
+      // Update to new password
+      final newHash = sha256.convert(utf8.encode(newPassword)).toString();
+      final updatedAuth = Auth(
+        id: auth.id,
+        passwordHash: newHash,
+        createdAt: auth.createdAt,
+        updatedAt: DateTime.now().toIso8601String(),
+      );
+
+      await authService.update(updatedAuth);
+      _showTopNotification('Password updated successfully', type: 'success');
+    } catch (e) {
+      _showTopNotification('Error updating password: $e', type: 'error');
+    }
   }
 
   void _confirmLogout() {

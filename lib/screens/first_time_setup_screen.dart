@@ -6,6 +6,7 @@ import '../models/auth.dart';
 import '../services/app_settings_service.dart';
 import '../services/auth_service.dart';
 import '../database/seed_data.dart';
+import '../utils/screen_security.dart';
 import 'login_screen.dart';
 
 class FirstTimeSetupScreen extends StatefulWidget {
@@ -25,7 +26,14 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
   bool _obscureConfirmPassword = true;
 
   @override
+  void initState() {
+    super.initState();
+    ScreenSecurity.enable();
+  }
+
+  @override
   void dispose() {
+    ScreenSecurity.disable();
     _storeNameController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();

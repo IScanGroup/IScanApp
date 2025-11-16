@@ -3,6 +3,7 @@ import 'package:crypto/crypto.dart';
 import 'dart:convert';
 import '../services/auth_service.dart';
 import '../services/app_settings_service.dart';
+import '../utils/screen_security.dart';
 import 'mainMenu.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -23,10 +24,12 @@ class _LoginScreenState extends State<LoginScreen> {
   void initState() {
     super.initState();
     _loadStoreName();
+    ScreenSecurity.enable();
   }
 
   @override
   void dispose() {
+    ScreenSecurity.disable();
     _passwordController.dispose();
     super.dispose();
   }

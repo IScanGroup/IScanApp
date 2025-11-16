@@ -9,6 +9,7 @@ import '../services/app_settings_service.dart';
 import '../services/auth_service.dart';
 import '../models/app_settings.dart';
 import '../models/auth.dart';
+import '../utils/screen_security.dart';
 import 'mainMenu.dart';
 import 'login_screen.dart';
 
@@ -234,7 +235,10 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
     }
   }
 
-  void _resetPassword() {
+  void _resetPassword() async {
+    // Enable screen security for password dialog
+    await ScreenSecurity.enable();
+
     final formKey = GlobalKey<FormState>();
     final TextEditingController currentPasswordController = TextEditingController();
     final TextEditingController newPasswordController = TextEditingController();
@@ -310,7 +314,11 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () async {
+                Navigator.pop(context);
+                // Disable screen security when dialog closes
+                await ScreenSecurity.disable();
+              },
               child: const Text('Cancel'),
             ),
             ElevatedButton(
@@ -322,6 +330,8 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
                   );
                   if (mounted) {
                     Navigator.pop(context);
+                    // Disable screen security when dialog closes
+                    await ScreenSecurity.disable();
                   }
                 }
               },
@@ -330,7 +340,10 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
           ],
         );
       },
-    );
+    ).then((_) async {
+      // Ensure screen security is disabled when dialog is dismissed
+      await ScreenSecurity.disable();
+    });
   }
 
   Future<void> _handlePasswordReset(String currentPassword, String newPassword) async {

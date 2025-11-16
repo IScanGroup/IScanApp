@@ -27,6 +27,56 @@ class _ProductListScreenState extends State<ProductListScreen> {
     });
   }
 
+  Future<void> _updateStock(Product p, int delta) async {
+    if (p.id == null) return;
+    
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final newQty = (p.stockQuantity + delta).clamp(0, 1 << 31);
+      await _service.updateStock(p.id!, newQty);
+      _loadProducts();
+    } catch (e) {
+      if (kDebugMode) print('Update stock error: $e');
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Failed to update quantity')),
+      );
+    }
+  }
+
+  Future<void> _toggleActive(Product p) async {
+    if (p.id == null) return;
+    
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final updatedProduct = Product(
+        id: p.id,
+        name: p.name,
+        barcode: p.barcode,
+        description: p.description,
+        price: p.price,
+        stockQuantity: p.stockQuantity,
+        productImage: p.productImage,
+        isActive: !p.isActive,
+        createdAt: p.createdAt,
+        icon: p.icon,
+      );
+      await _service.update(updatedProduct);
+      _loadProducts();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            p.isActive ? 'Product deactivated' : 'Product activated',
+          ),
+        ),
+      );
+    } catch (e) {
+      if (kDebugMode) print('Toggle active error: $e');
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Failed to update product')),
+      );
+    }
+  }
+
   Future<void> _showAddProductDialog() async {
     final formKey = GlobalKey<FormState>();
     String name = '';
@@ -47,12 +97,16 @@ class _ProductListScreenState extends State<ProductListScreen> {
               children: [
                 TextFormField(
                   decoration: const InputDecoration(labelText: 'Name'),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  validator: (v) =>
+                      (v == null || v.trim().isEmpty) ? 'Required' : null,
                   onSaved: (v) => name = v!.trim(),
                 ),
                 TextFormField(
-                  decoration: const InputDecoration(labelText: 'Barcode (unique)'),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  decoration: const InputDecoration(
+                    labelText: 'Barcode (unique)',
+                  ),
+                  validator: (v) =>
+                      (v == null || v.trim().isEmpty) ? 'Required' : null,
                   onSaved: (v) => barcode = v!.trim(),
                 ),
                 TextFormField(
@@ -67,7 +121,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
                   onSaved: (v) => priceText = v!.trim(),
                 ),
                 TextFormField(
-                  decoration: const InputDecoration(labelText: 'Initial quantity'),
+                  decoration: const InputDecoration(
+                    labelText: 'Initial quantity',
+                  ),
                   keyboardType: TextInputType.number,
                   initialValue: '0',
                   validator: (v) {
@@ -78,7 +134,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
                   onSaved: (v) => qtyText = v!.trim(),
                 ),
                 TextFormField(
-                  decoration: const InputDecoration(labelText: 'Description (optional)'),
+                  decoration: const InputDecoration(
+                    labelText: 'Description (optional)',
+                  ),
                   onSaved: (v) => description = v?.trim() ?? '',
                 ),
               ],
@@ -113,11 +171,15 @@ class _ProductListScreenState extends State<ProductListScreen> {
                   if (mounted) {
                     navigator.pop(true);
                     _loadProducts();
-                    messenger.showSnackBar(const SnackBar(content: Text('Product created')));
+                    messenger.showSnackBar(
+                      const SnackBar(content: Text('Product created')),
+                    );
                   }
                 } catch (e) {
                   if (kDebugMode) print('Create product error: $e');
-                  messenger.showSnackBar(const SnackBar(content: Text('Failed to create product')));
+                  messenger.showSnackBar(
+                    const SnackBar(content: Text('Failed to create product')),
+                  );
                 }
               }
             },
@@ -132,7 +194,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
     }
   }
 
-  Future<void> _adjustQuantityDialog(Product p, {bool setAbsolute = false}) async {
+  Future<void> _adjustQuantityDialog(
+    Product p, {
+    bool setAbsolute = false,
+  }) async {
     final formKey = GlobalKey<FormState>();
     String qtyText = '';
 
@@ -144,7 +209,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
           key: formKey,
           child: TextFormField(
             decoration: InputDecoration(
-              labelText: setAbsolute ? 'New quantity for ${p.name}' : 'Amount to add (use negative to subtract)',
+              labelText: setAbsolute
+                  ? 'New quantity for ${p.name}'
+                  : 'Amount to add (use negative to subtract)',
             ),
             keyboardType: TextInputType.number,
             validator: (v) => (v == null || v.trim().isEmpty)
@@ -154,7 +221,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
           ElevatedButton(
             onPressed: () async {
               if (formKey.currentState?.validate() ?? false) {
@@ -170,11 +240,15 @@ class _ProductListScreenState extends State<ProductListScreen> {
                   if (mounted) {
                     navigator.pop(true);
                     _loadProducts();
-                    messenger.showSnackBar(const SnackBar(content: Text('Quantity updated')));
+                    messenger.showSnackBar(
+                      const SnackBar(content: Text('Quantity updated')),
+                    );
                   }
                 } catch (e) {
                   if (kDebugMode) print('Update stock error: $e');
-                  messenger.showSnackBar(const SnackBar(content: Text('Failed to update quantity')));
+                  messenger.showSnackBar(
+                    const SnackBar(content: Text('Failed to update quantity')),
+                  );
                 }
               }
             },
@@ -189,23 +263,68 @@ class _ProductListScreenState extends State<ProductListScreen> {
 
   Widget _buildTile(Product p) {
     final image = p.productImage;
+    final isInactive = !p.isActive;
     Widget leading;
 
     if (image != null) {
-      leading = CircleAvatar(backgroundImage: MemoryImage(image));
+      leading = CircleAvatar(
+        backgroundImage: MemoryImage(image),
+        foregroundColor: isInactive ? Colors.grey : null,
+      );
     } else if (p.icon != null) {
-      leading = CircleAvatar(child: Icon(p.icon));
+      leading = CircleAvatar(
+        backgroundColor: isInactive ? Colors.grey.shade300 : null,
+        child: Icon(p.icon, color: isInactive ? Colors.grey : null),
+      );
     } else {
-      leading = const CircleAvatar(child: Icon(Icons.inventory_2));
+      leading = CircleAvatar(
+        backgroundColor: isInactive ? Colors.grey.shade300 : null,
+        child: Icon(
+          Icons.inventory_2,
+          color: isInactive ? Colors.grey : null,
+        ),
+      );
     }
 
-    return ListTile(
-      leading: leading,
-      title: Text(p.name),
-      subtitle: Text(
-        'Barcode: ${p.barcode}\nQty: ${p.stockQuantity} • Price: ${p.price.toStringAsFixed(2)}',
-      ),
-      isThreeLine: true,
+    return Opacity(
+      opacity: isInactive ? 0.5 : 1.0,
+      child: ListTile(
+        leading: leading,
+        title: Row(
+          children: [
+            Expanded(
+              child: Text(
+                p.name,
+                style: TextStyle(
+                  decoration: isInactive ? TextDecoration.lineThrough : null,
+                  color: isInactive ? Colors.grey : null,
+                ),
+              ),
+            ),
+            if (isInactive)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Colors.red.shade100,
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(color: Colors.red.shade300, width: 1),
+                ),
+                child: Text(
+                  'INACTIVE',
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.red.shade700,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        subtitle: Text(
+          'Barcode: ${p.barcode}\nQty: ${p.stockQuantity} • Price: ${p.price.toStringAsFixed(2)}',
+          style: TextStyle(color: isInactive ? Colors.grey : null),
+        ),
+        isThreeLine: true,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.end,
@@ -213,36 +332,32 @@ class _ProductListScreenState extends State<ProductListScreen> {
           IconButton(
             icon: const Icon(Icons.remove_circle_outline),
             tooltip: 'Decrease by 1',
-            onPressed: () async {
-              if (p.id == null) return;
-              final newQty = (p.stockQuantity - 1).clamp(0, 1 << 31);
-              await _service.updateStock(p.id!, newQty);
-              _loadProducts();
-            },
+            onPressed: () => _updateStock(p, -1),
           ),
           IconButton(
             icon: const Icon(Icons.add_circle_outline),
             tooltip: 'Increase by 1',
-            onPressed: () async {
-              if (p.id == null) return;
-              final newQty = p.stockQuantity + 1;
-              await _service.updateStock(p.id!, newQty);
-              _loadProducts();
-            },
+            onPressed: () => _updateStock(p, 1),
           ),
           PopupMenuButton<int>(
             onSelected: (v) {
               if (v == 1) _adjustQuantityDialog(p, setAbsolute: false);
               if (v == 2) _adjustQuantityDialog(p, setAbsolute: true);
+              if (v == 3) _toggleActive(p);
             },
-            itemBuilder: (context) => const [
-              PopupMenuItem(value: 1, child: Text('Manual adjust')),
-              PopupMenuItem(value: 2, child: Text('Set absolute')),
+            itemBuilder: (context) => [
+              const PopupMenuItem(value: 1, child: Text('Manual adjust')),
+              const PopupMenuItem(value: 2, child: Text('Set absolute')),
+              PopupMenuItem(
+                value: 3,
+                child: Text(p.isActive ? 'Deactivate' : 'Activate'),
+              ),
             ],
           ),
         ],
       ),
       onTap: () => _showProductDetails(p),
+      ),
     );
   }
 
@@ -265,7 +380,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close')),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Close'),
+          ),
         ],
       ),
     );
@@ -275,7 +393,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       // REMOVED APPBAR — replaced with green header
-
       body: Column(
         children: [
           // GREEN HEADER

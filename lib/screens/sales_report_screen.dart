@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:IScan/providers/report_provider.dart';
-import 'package:IScan/widgets/report_list.dart';
+import 'package:IScan/screens/sales_report.dart';
 import 'package:provider/provider.dart';
 
 class SalesReportScreen extends StatelessWidget {
@@ -42,11 +42,12 @@ class SalesReportScreen extends StatelessWidget {
               ];
             },
 
-            body: const TabBarView(
+            body: TabBarView(
               children: [
-                ReportList(type: ReportType.Daily),
-                ReportList(type: ReportType.Weekly),
-                ReportList(type: ReportType.Monthly),
+                // New composite screen for each tab: chart + list
+                SalesReport(type: ReportType.Daily),
+                SalesReport(type: ReportType.Weekly),
+                SalesReport(type: ReportType.Monthly),
               ],
             ),
           ),
@@ -55,3 +56,5 @@ class SalesReportScreen extends StatelessWidget {
     );
   }
 }
+
+// (sales_report.dart is imported at top)

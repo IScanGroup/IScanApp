@@ -997,18 +997,18 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
   }
 
   void _showSuccessToast(String message) {
-    toastification.show(
-      context: context,
-      type: ToastificationType.success,
-      style: ToastificationStyle.fillColored,
-      title: Text(message),
-      alignment: Alignment.topCenter,
-      autoCloseDuration: const Duration(seconds: 3),
-      borderRadius: BorderRadius.circular(12),
-      showProgressBar: true,
-      margin: const EdgeInsets.only(top: 16, left: 16, right: 16),
-    );
-  }
+  toastification.show(
+    context: context,
+    type: ToastificationType.success,
+    style: ToastificationStyle.flat, // Simple flat style
+    title: Text(message),
+    alignment: Alignment.topCenter,
+    autoCloseDuration: const Duration(seconds: 3),
+    borderRadius: BorderRadius.circular(12),
+    showProgressBar: true,
+    margin: const EdgeInsets.only(top: 16, left: 16, right: 16),
+  );
+}
 
   void _showErrorToast(String message) {
     _playSound('audio/error-08-206492.mp3');

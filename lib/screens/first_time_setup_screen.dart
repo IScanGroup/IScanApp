@@ -101,7 +101,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                 ),
                 const SizedBox(height: 24),
                   Text(
-                    'Welcome to iScan',
+                    'Welcome to IScan',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),

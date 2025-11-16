@@ -1,4 +1,4 @@
-# iscan
+# IScan
 
 Inventory and Sales Management Application using Barcode Scanning
 

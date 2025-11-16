@@ -20,7 +20,7 @@ class HomeScreen extends StatelessWidget {
                 color: Theme.of(context).colorScheme.primary,
               ),
               child: const Text(
-                'iScan Menu',
+                'IScan Menu',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 24,

@@ -94,7 +94,7 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
-        title: const Text('Iscan Barcode Scanner'),
+        title: const Text('IScan Barcode Scanner'),
   backgroundColor: const Color.fromARGB(255, 52, 253, 136),
   actions: [
     IconButton(

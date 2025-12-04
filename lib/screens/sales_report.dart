@@ -75,13 +75,19 @@ class SalesChart extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.all(12.0),
           child: Card(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
             elevation: 2,
             child: Container(
               padding: const EdgeInsets.all(12),
               width: double.infinity,
               child: reports.isEmpty
-                  ? Center(child: Text('No ${type.toString().split('.').last} data to display'))
+                  ? Center(
+                      child: Text(
+                        'No ${type.toString().split('.').last} data to display',
+                      ),
+                    )
                   : _buildLineChart(reports, type),
             ),
           ),
@@ -116,9 +122,19 @@ class SalesChart extends StatelessWidget {
         maxX: maxX,
         minY: minY,
         maxY: upperY,
-        gridData: FlGridData(show: true, drawVerticalLine: false, horizontalInterval: upperY / 4),
+        gridData: FlGridData(
+          show: true,
+          drawVerticalLine: false,
+          horizontalInterval: upperY / 4,
+        ),
         titlesData: FlTitlesData(
-          leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 40, interval: upperY / 4)),
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 40,
+              interval: upperY / 4,
+            ),
+          ),
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
@@ -126,10 +142,15 @@ class SalesChart extends StatelessWidget {
               reservedSize: 36,
               getTitlesWidget: (value, meta) {
                 final intIndex = value.round();
-                if (intIndex < 0 || intIndex >= reports.length) return const SizedBox.shrink();
+                if (intIndex < 0 || intIndex >= reports.length) {
+                  return const SizedBox.shrink();
+                }
                 final date = reports[intIndex].date;
                 final label = _labelForType(date, type);
-                return SideTitleWidget(axisSide: meta.axisSide, child: Text(label, style: const TextStyle(fontSize: 11)));
+                return SideTitleWidget(
+                  meta: meta,
+                  child: Text(label, style: const TextStyle(fontSize: 11)),
+                );
               },
             ),
           ),
@@ -143,7 +164,10 @@ class SalesChart extends StatelessWidget {
             barWidth: 3,
             color: const Color(0xFF188654),
             dotData: FlDotData(show: true),
-            belowBarData: BarAreaData(show: true, color: const Color(0xFF188654).withOpacity(0.15)),
+            belowBarData: BarAreaData(
+              show: true,
+              color: const Color(0xFF188654).withOpacity(0.15),
+            ),
           ),
         ],
         borderData: FlBorderData(show: false),

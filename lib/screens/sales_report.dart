@@ -3,18 +3,69 @@ import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:IScan/providers/report_provider.dart';
 import 'package:IScan/models/report.dart';
+import 'package:IScan/models/product.dart';
+
+// Top 3 products analysis widget
+class TopProductsAnalysis extends StatelessWidget {
+  final List<MapEntry<Product, int>> topProducts;
+  final ReportType type;
+
+  const TopProductsAnalysis({
+    Key? key,
+    required this.topProducts,
+    required this.type,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    if (topProducts.isEmpty) {
+      return Card(
+        margin: const EdgeInsets.only(bottom: 12),
+        child: Padding(
+          padding: const EdgeInsets.all(12.0),
+          child: Text('No top products for ${type.name} period.'),
+        ),
+      );
+    }
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Top 3 Products (${type.name}):',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            ...topProducts.map(
+              (entry) => ListTile(
+                leading: entry.key.icon != null
+                    ? Icon(entry.key.icon)
+                    : const Icon(Icons.shopping_cart),
+                title: Text(entry.key.name),
+                subtitle: Text('Sold: ${entry.value}'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class SalesReportScreen extends StatelessWidget {
   const SalesReportScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (context) => ReportProvider(),
-      child: DefaultTabController(
-        length: 3,
-        child: Scaffold(
-          body: NestedScrollView(
+    return DefaultTabController(
+      length: 3,
+      child: Scaffold(
+        body: ChangeNotifierProvider(
+          create: (context) => ReportProvider(),
+          child: NestedScrollView(
             headerSliverBuilder: (context, innerBoxIsScrolled) {
               return [
                 SliverAppBar(
@@ -22,7 +73,6 @@ class SalesReportScreen extends StatelessWidget {
                   pinned: true,
                   floating: true,
                   backgroundColor: const Color(0xFF188654),
-
                   bottom: PreferredSize(
                     preferredSize: const Size.fromHeight(48),
                     child: Container(
@@ -42,7 +92,6 @@ class SalesReportScreen extends StatelessWidget {
                 ),
               ];
             },
-
             body: TabBarView(
               children: [
                 SalesChart(type: ReportType.Daily),
@@ -58,6 +107,22 @@ class SalesReportScreen extends StatelessWidget {
 }
 
 class SalesChart extends StatelessWidget {
+  // Helper to get top 3 products for the given reports
+  List<MapEntry<Product, int>> _getTopProducts(List<Report> reports) {
+    final Map<Product, int> productCounts = {};
+    for (final report in reports) {
+      for (final sale in report.sales) {
+        for (final item in sale.items) {
+          productCounts[item.product] =
+              (productCounts[item.product] ?? 0) + item.quantity;
+        }
+      }
+    }
+    final sorted = productCounts.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return sorted.take(3).toList();
+  }
+
   final ReportType type;
 
   const SalesChart({super.key, required this.type});
@@ -71,24 +136,36 @@ class SalesChart extends StatelessWidget {
         }
 
         final reports = List<Report>.from(provider.reportsFor(type));
+        final topProducts = _getTopProducts(reports);
 
         return Padding(
           padding: const EdgeInsets.all(12.0),
-          child: Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            elevation: 2,
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              width: double.infinity,
-              child: reports.isEmpty
-                  ? Center(
-                      child: Text(
-                        'No ${type.toString().split('.').last} data to display',
-                      ),
-                    )
-                  : _buildLineChart(reports, type),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TopProductsAnalysis(topProducts: topProducts, type: type),
+                Card(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: 2,
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    width: double.infinity,
+                    child: reports.isEmpty
+                        ? Center(
+                            child: Text(
+                              'No ${type.toString().split('.').last} data to display',
+                            ),
+                          )
+                        : SizedBox(
+                            height: 300,
+                            child: _buildLineChart(reports, type),
+                          ),
+                  ),
+                ),
+              ],
             ),
           ),
         );

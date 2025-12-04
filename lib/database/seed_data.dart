@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:math';
 import '../models/product.dart';
 import '../models/sale.dart';
 import '../models/sale_item.dart';
@@ -198,43 +199,48 @@ class SeedData {
     final createdProducts = <Product>[];
     for (var product in products) {
       final id = await productService.create(product);
-      createdProducts.add(Product(
-        id: id,
-        name: product.name,
-        barcode: product.barcode,
-        description: product.description,
-        price: product.price,
-        stockQuantity: product.stockQuantity,
-        icon: product.icon,
-      ));
+      createdProducts.add(
+        Product(
+          id: id,
+          name: product.name,
+          barcode: product.barcode,
+          description: product.description,
+          price: product.price,
+          stockQuantity: product.stockQuantity,
+          icon: product.icon,
+        ),
+      );
     }
 
     // Seed sales for the last 7 days
     final now = DateTime.now();
-    final random = ValueNotifier(DateTime.now().millisecondsSinceEpoch);
-    final numDays = 7;
-    final salesPerDay = 4;
+    final random = Random();
+    final numDays = 90;
     final itemsPerSale = 3;
     final productCount = createdProducts.length;
     for (int dayOffset = 0; dayOffset < numDays; dayOffset++) {
       final day = now.subtract(Duration(days: dayOffset));
+      // Daily sales
+      final salesPerDay = 2 + random.nextInt(5); // 2-6
       for (int saleNum = 0; saleNum < salesPerDay; saleNum++) {
-        // Randomize sale time within the day
-        final saleTime = day.add(Duration(hours: 8 + saleNum * 2, minutes: saleNum * 7));
-        // Create sale with custom createdAt
-        final sale = Sale(isCompleted: true, createdAt: saleTime.toIso8601String());
+        final saleTime = day.add(
+          Duration(hours: 8 + saleNum * 2, minutes: saleNum * 7),
+        );
+        final sale = Sale(
+          isCompleted: true,
+          createdAt: saleTime.toIso8601String(),
+        );
         final saleId = await saleService.create(sale);
-        // Pick 3 random products for this sale
-        final usedIndexes = <int>{};
-        for (int itemNum = 0; itemNum < itemsPerSale; itemNum++) {
-          int productIndex;
-          do {
-            productIndex = (random.value + dayOffset + saleNum + itemNum) % productCount;
-            random.value += 13;
-          } while (usedIndexes.contains(productIndex));
-          usedIndexes.add(productIndex);
-          final product = createdProducts[productIndex];
-          final quantity = 1 + ((random.value + itemNum) % 3); // 1-3
+        // Shuffle products for each sale
+        List<Product> shuffledProducts = List.from(createdProducts)
+          ..shuffle(random);
+        for (
+          int itemNum = 0;
+          itemNum < itemsPerSale && itemNum < shuffledProducts.length;
+          itemNum++
+        ) {
+          final product = shuffledProducts[itemNum];
+          final quantity = 1 + random.nextInt(3); // 1-3
           final unitPrice = product.price;
           final subtotal = unitPrice * quantity;
           await saleItemService.create(
@@ -255,7 +261,85 @@ class SeedData {
           }
         }
       }
-    }
 
+      // Weekly sale (Sunday)
+      if (day.weekday == DateTime.sunday) {
+        final weeklySaleTime = day.add(const Duration(hours: 20)); // 8pm
+        final weeklySale = Sale(
+          isCompleted: true,
+          createdAt: weeklySaleTime.toIso8601String(),
+        );
+        final weeklySaleId = await saleService.create(weeklySale);
+        final weeklyProductsCount = 5 + random.nextInt(6); // 5-10 products
+        List<Product> weeklyShuffled = List.from(createdProducts)
+          ..shuffle(random);
+        for (
+          int i = 0;
+          i < weeklyProductsCount && i < weeklyShuffled.length;
+          i++
+        ) {
+          final product = weeklyShuffled[i];
+          final quantity = 2 + random.nextInt(4); // 2-5
+          final unitPrice = product.price;
+          final subtotal = unitPrice * quantity;
+          await saleItemService.create(
+            SaleItem(
+              saleId: weeklySaleId,
+              product: product,
+              quantity: quantity,
+              unitPrice: unitPrice,
+              subtotal: subtotal,
+            ),
+          );
+          final currentProduct = await productService.getById(product.id!);
+          if (currentProduct != null) {
+            await productService.updateStock(
+              product.id!,
+              currentProduct.stockQuantity - quantity,
+            );
+          }
+        }
+      }
+
+      // Monthly sale (last day of month)
+      final nextDay = day.add(const Duration(days: 1));
+      if (nextDay.month != day.month) {
+        final monthlySaleTime = day.add(const Duration(hours: 21)); // 9pm
+        final monthlySale = Sale(
+          isCompleted: true,
+          createdAt: monthlySaleTime.toIso8601String(),
+        );
+        final monthlySaleId = await saleService.create(monthlySale);
+        final monthlyProductsCount = 10 + random.nextInt(6); // 10-15 products
+        List<Product> monthlyShuffled = List.from(createdProducts)
+          ..shuffle(random);
+        for (
+          int i = 0;
+          i < monthlyProductsCount && i < monthlyShuffled.length;
+          i++
+        ) {
+          final product = monthlyShuffled[i];
+          final quantity = 3 + random.nextInt(6); // 3-8
+          final unitPrice = product.price;
+          final subtotal = unitPrice * quantity;
+          await saleItemService.create(
+            SaleItem(
+              saleId: monthlySaleId,
+              product: product,
+              quantity: quantity,
+              unitPrice: unitPrice,
+              subtotal: subtotal,
+            ),
+          );
+          final currentProduct = await productService.getById(product.id!);
+          if (currentProduct != null) {
+            await productService.updateStock(
+              product.id!,
+              currentProduct.stockQuantity - quantity,
+            );
+          }
+        }
+      }
+    }
   }
 }

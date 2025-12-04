@@ -16,6 +16,19 @@ class TopProductsAnalysis extends StatelessWidget {
     required this.type,
   }) : super(key: key);
 
+  String _periodLabel(ReportType type) {
+    switch (type) {
+      case ReportType.Daily:
+        return "Today";
+      case ReportType.Weekly:
+        return "This Week";
+      case ReportType.Monthly:
+        return "This Month";
+      default:
+        return "";
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (topProducts.isEmpty) {
@@ -23,7 +36,7 @@ class TopProductsAnalysis extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         child: Padding(
           padding: const EdgeInsets.all(12.0),
-          child: Text('No top products for ${type.name} period.'),
+          child: Text('No top products for ${_periodLabel(type)}.'),
         ),
       );
     }
@@ -35,7 +48,7 @@ class TopProductsAnalysis extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Top 3 Products (${type.name}):',
+              'Top 3 Products (${_periodLabel(type)})',
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
@@ -61,7 +74,7 @@ class SalesReportScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         body: ChangeNotifierProvider(
           create: (context) => ReportProvider(),
@@ -85,6 +98,7 @@ class SalesReportScreen extends StatelessWidget {
                           Tab(text: 'Daily'),
                           Tab(text: 'Weekly'),
                           Tab(text: 'Monthly'),
+                          Tab(text: 'Top Products'),
                         ],
                       ),
                     ),
@@ -97,6 +111,7 @@ class SalesReportScreen extends StatelessWidget {
                 SalesChart(type: ReportType.Daily),
                 SalesChart(type: ReportType.Weekly),
                 SalesChart(type: ReportType.Monthly),
+                TopProductsTab(),
               ],
             ),
           ),
@@ -107,11 +122,51 @@ class SalesReportScreen extends StatelessWidget {
 }
 
 class SalesChart extends StatelessWidget {
-  // Helper to get top 3 products for the given reports
+  final ReportType type;
+  const SalesChart({super.key, required this.type});
+
+  // Helper to get top 3 products for the current period
   List<MapEntry<Product, int>> _getTopProducts(List<Report> reports) {
+    final now = DateTime.now();
+    Report? currentReport;
+
+    if (type == ReportType.Daily) {
+      final todayReports = reports.where(
+        (r) =>
+            r.date.year == now.year &&
+            r.date.month == now.month &&
+            r.date.day == now.day,
+      );
+      currentReport = todayReports.isNotEmpty
+          ? todayReports.first
+          : (reports.isNotEmpty ? reports.first : null);
+    } else if (type == ReportType.Weekly) {
+      final weekStart = now.subtract(Duration(days: now.weekday - 1));
+      final weekReports = reports.where(
+        (r) =>
+            r.date.year == weekStart.year &&
+            r.date.month == weekStart.month &&
+            r.date.day == weekStart.day,
+      );
+      currentReport = weekReports.isNotEmpty
+          ? weekReports.first
+          : (reports.isNotEmpty ? reports.first : null);
+    } else if (type == ReportType.Monthly) {
+      final monthStart = DateTime(now.year, now.month, 1);
+      final monthReports = reports.where(
+        (r) =>
+            r.date.year == monthStart.year &&
+            r.date.month == monthStart.month &&
+            r.date.day == monthStart.day,
+      );
+      currentReport = monthReports.isNotEmpty
+          ? monthReports.first
+          : (reports.isNotEmpty ? reports.first : null);
+    }
+
     final Map<Product, int> productCounts = {};
-    for (final report in reports) {
-      for (final sale in report.sales) {
+    if (currentReport != null) {
+      for (final sale in currentReport.sales) {
         for (final item in sale.items) {
           productCounts[item.product] =
               (productCounts[item.product] ?? 0) + item.quantity;
@@ -122,10 +177,6 @@ class SalesChart extends StatelessWidget {
       ..sort((a, b) => b.value.compareTo(a.value));
     return sorted.take(3).toList();
   }
-
-  final ReportType type;
-
-  const SalesChart({super.key, required this.type});
 
   @override
   Widget build(BuildContext context) {
@@ -261,5 +312,53 @@ class SalesChart extends StatelessWidget {
       case ReportType.Monthly:
         return '${date.month}/${date.year.toString().substring(2)}';
     }
+  }
+}
+
+class TopProductsTab extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<ReportProvider>(
+      builder: (context, provider, child) {
+        return FutureBuilder<List<MapEntry<Product, int>>>(
+          future: provider.getTopProductsAllTime(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final topProducts = snapshot.data ?? [];
+            if (topProducts.isEmpty) {
+              return Center(child: Text('No sales data available.'));
+            }
+            return Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Card(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(height: 16),
+                    Text(
+                      'Top 3 Products (All Time)',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 16),
+                    ...topProducts.map(
+                      (entry) => ListTile(
+                        leading: entry.key.icon != null
+                            ? Icon(entry.key.icon)
+                            : const Icon(Icons.shopping_cart),
+                        title: Text(entry.key.name),
+                        subtitle: Text('Sold: ${entry.value}'),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 }

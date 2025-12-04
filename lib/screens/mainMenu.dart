@@ -40,7 +40,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
   }
 
   void _onSalesReportTapped() {
-    Navigator.of(context).pushNamed('/transaction-history');
+    Navigator.of(context).pushNamed('/sales-report');
   }
 
   void _onTransactionsTapped() {
@@ -50,29 +50,27 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
   void _onBottomNavTapped(int index) {
     if (index == 1) {
       // Scanner button (center)
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (context) => BarcodeScannerPage()),
-      );
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (context) => BarcodeScannerPage()));
       return;
     }
-    
+
     if (index == 2) {
       // Profile - navigate to config menu with fade transition
       Navigator.of(context).push(
         PageRouteBuilder(
-          pageBuilder: (context, animation, secondaryAnimation) => const ConfigMenuScreen(),
+          pageBuilder: (context, animation, secondaryAnimation) =>
+              const ConfigMenuScreen(),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            return FadeTransition(
-              opacity: animation,
-              child: child,
-            );
+            return FadeTransition(opacity: animation, child: child);
           },
           transitionDuration: const Duration(milliseconds: 300),
         ),
       );
       return;
     }
-    
+
     setState(() {
       _selectedIndex = index;
     });
@@ -129,16 +127,13 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                     const SizedBox(height: 4),
                     const Text(
                       'Ready to manage your store?',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey,
-                      ),
+                      style: TextStyle(fontSize: 14, color: Colors.grey),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 8),
-              
+
               // Products Button (Big Square)
               Expanded(
                 child: AspectRatio(
@@ -147,7 +142,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              
+
               // Sales Report and Transactions Row (2 square buttons)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 25.0),
@@ -199,10 +194,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
         child: Container(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(
-              color: Colors.white,
-              width: 3,
-            ),
+            border: Border.all(color: Colors.white, width: 3),
           ),
           child: FloatingActionButton(
             onPressed: () => _onBottomNavTapped(1),
@@ -231,9 +223,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
   Widget _buildProductsCard() {
     return Card(
       elevation: 4,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
         onTap: _onProductsTapped,
         borderRadius: BorderRadius.circular(12),
@@ -279,9 +269,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
   }) {
     return Card(
       elevation: 4,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
@@ -297,11 +285,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                   color: const Color(0xFF188654).withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(
-                  icon,
-                  size: 30,
-                  color: const Color(0xFF188654),
-                ),
+                child: Icon(icon, size: 30, color: const Color(0xFF188654)),
               ),
               const SizedBox(height: 8),
               Flexible(
@@ -349,25 +333,25 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                 child: IconButton(
                   icon: Icon(
                     Icons.home,
-                    color: _selectedIndex == 0 
-                        ? const Color(0xFF188654) 
+                    color: _selectedIndex == 0
+                        ? const Color(0xFF188654)
                         : Colors.grey,
                     size: 28,
                   ),
                   onPressed: () => _onBottomNavTapped(0),
                 ),
               ),
-              
+
               // Spacer for center scanner button
               const Expanded(child: SizedBox()),
-              
+
               // Profile button
               Expanded(
                 child: IconButton(
                   icon: Icon(
                     Icons.person,
-                    color: _selectedIndex == 2 
-                        ? const Color(0xFF188654) 
+                    color: _selectedIndex == 2
+                        ? const Color(0xFF188654)
                         : Colors.grey,
                     size: 28,
                   ),

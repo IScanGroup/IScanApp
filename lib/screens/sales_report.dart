@@ -8,22 +8,51 @@ import 'package:IScan/models/product.dart';
 class TopProductsAnalysis extends StatelessWidget {
   final List<MapEntry<Product, int>> topProducts;
   final ReportType type;
+  final DateTime? selectedDate;
 
   const TopProductsAnalysis({
     Key? key,
     required this.topProducts,
     required this.type,
+    this.selectedDate,
   }) : super(key: key);
 
   String _periodLabel(ReportType type) {
-    switch (type) {
-      case ReportType.Daily:
-        return "Today";
-      case ReportType.Weekly:
-        return "This Week";
-      case ReportType.Monthly:
-        return "This Month";
+    if (selectedDate == null) {
+      // When "All" is selected, show "All Time" for top products
+      return "All Time";
+    } else {
+      switch (type) {
+        case ReportType.Daily:
+          return "${_getMonthName(selectedDate!.month)} ${selectedDate!.day}, ${selectedDate!.year}";
+        case ReportType.Weekly:
+          final weekStart = selectedDate!.subtract(
+            Duration(days: selectedDate!.weekday - 1),
+          );
+          final weekEnd = weekStart.add(const Duration(days: 6));
+          return "${_getMonthName(weekStart.month)} ${weekStart.day} - ${_getMonthName(weekEnd.month)} ${weekEnd.day}, ${weekStart.year}";
+        case ReportType.Monthly:
+          return "${_getMonthName(selectedDate!.month)} ${selectedDate!.year}";
+      }
     }
+  }
+
+  String _getMonthName(int month) {
+    const monthNames = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return monthNames[month - 1];
   }
 
   @override
@@ -138,48 +167,171 @@ class SalesChart extends StatefulWidget {
 
 class _SalesChartState extends State<SalesChart> {
   int? _touchedIndex;
+  DateTime? _selectedDate;
 
-  List<MapEntry<Product, int>> _getTopProducts(List<Report> reports) {
-    final now = DateTime.now();
-    Report? currentReport;
+  List<DateTime> _getAvailableDates(List<Report> reports) {
+    final dates = reports.map((r) => r.date).toSet().toList();
+    dates.sort();
+    return dates;
+  }
 
-    if (widget.type == ReportType.Daily) {
-      final todayReports = reports.where(
-        (r) =>
-            r.date.year == now.year &&
-            r.date.month == now.month &&
-            r.date.day == now.day,
-      );
-      currentReport = todayReports.isNotEmpty
-          ? todayReports.first
-          : (reports.isNotEmpty ? reports.first : null);
-    } else if (widget.type == ReportType.Weekly) {
-      final weekStart = now.subtract(Duration(days: now.weekday - 1));
-      final weekReports = reports.where(
-        (r) =>
-            r.date.year == weekStart.year &&
-            r.date.month == weekStart.month &&
-            r.date.day == weekStart.day,
-      );
-      currentReport = weekReports.isNotEmpty
-          ? weekReports.first
-          : (reports.isNotEmpty ? reports.first : null);
-    } else if (widget.type == ReportType.Monthly) {
-      final monthStart = DateTime(now.year, now.month, 1);
-      final monthReports = reports.where(
-        (r) =>
-            r.date.year == monthStart.year &&
-            r.date.month == monthStart.month &&
-            r.date.day == monthStart.day,
-      );
-      currentReport = monthReports.isNotEmpty
-          ? monthReports.first
-          : (reports.isNotEmpty ? reports.first : null);
+  String _getPluralForm(ReportType type) {
+    switch (type) {
+      case ReportType.Daily:
+        return "dailies";
+      case ReportType.Weekly:
+        return "weeklies";
+      case ReportType.Monthly:
+        return "monthlies";
+    }
+  }
+
+  List<Report> _getFilteredReports(List<Report> reports) {
+    if (_selectedDate == null) {
+      return reports;
     }
 
+    switch (widget.type) {
+      case ReportType.Daily:
+        return reports
+            .where(
+              (r) =>
+                  r.date.year == _selectedDate!.year &&
+                  r.date.month == _selectedDate!.month &&
+                  r.date.day == _selectedDate!.day,
+            )
+            .toList();
+      case ReportType.Weekly:
+        final weekStart = _selectedDate!.subtract(
+          Duration(days: _selectedDate!.weekday - 1),
+        );
+        final weekEnd = weekStart.add(const Duration(days: 6));
+        return reports
+            .where(
+              (r) =>
+                  r.date.isAfter(
+                    weekStart.subtract(const Duration(microseconds: 1)),
+                  ) &&
+                  r.date.isBefore(weekEnd.add(const Duration(days: 1))),
+            )
+            .toList();
+      case ReportType.Monthly:
+        return reports
+            .where(
+              (r) =>
+                  r.date.year == _selectedDate!.year &&
+                  r.date.month == _selectedDate!.month,
+            )
+            .toList();
+    }
+  }
+
+  Widget _buildDateSelector(List<Report> reports) {
+    final availableDates = _getAvailableDates(reports);
+    if (availableDates.isEmpty) return const SizedBox.shrink();
+
+    String getDateDisplayText(DateTime date) {
+      switch (widget.type) {
+        case ReportType.Daily:
+          return '${_getMonthName(date.month)} ${date.day}, ${date.year}';
+        case ReportType.Weekly:
+          final weekStart = date.subtract(Duration(days: date.weekday - 1));
+          final weekEnd = weekStart.add(const Duration(days: 6));
+          return '${_getMonthName(weekStart.month)} ${weekStart.day} - ${_getMonthName(weekEnd.month)} ${weekEnd.day}, ${weekStart.year}';
+        case ReportType.Monthly:
+          return '${_getMonthName(date.month)} ${date.year}';
+      }
+    }
+
+    // Group dates based on report type
+    List<DateTime> groupedDates = [];
+    if (widget.type == ReportType.Daily) {
+      groupedDates = availableDates;
+    } else if (widget.type == ReportType.Weekly) {
+      final Set<String> weekKeys = {};
+      for (final date in availableDates) {
+        final weekStart = date.subtract(Duration(days: date.weekday - 1));
+        final weekKey = '${weekStart.year}-${weekStart.month}-${weekStart.day}';
+        if (!weekKeys.contains(weekKey)) {
+          weekKeys.add(weekKey);
+          groupedDates.add(weekStart);
+        }
+      }
+      groupedDates.sort();
+    } else if (widget.type == ReportType.Monthly) {
+      final Set<String> monthKeys = {};
+      for (final date in availableDates) {
+        final monthKey = '${date.year}-${date.month}';
+        if (!monthKeys.contains(monthKey)) {
+          monthKeys.add(monthKey);
+          groupedDates.add(DateTime(date.year, date.month, 1));
+        }
+      }
+      groupedDates.sort();
+    }
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Select ${widget.type.toString().split('.').last}',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12.0),
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.grey),
+                borderRadius: BorderRadius.circular(4.0),
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<DateTime>(
+                  value: _selectedDate,
+                  hint: Text('All ${_getPluralForm(widget.type)}'),
+                  isExpanded: true,
+                  items: [
+                    DropdownMenuItem<DateTime>(
+                      value: null,
+                      child: Text('All ${_getPluralForm(widget.type)}'),
+                    ),
+                    ...groupedDates.map(
+                      (date) => DropdownMenuItem<DateTime>(
+                        value: date,
+                        child: Text(getDateDisplayText(date)),
+                      ),
+                    ),
+                  ],
+                  onChanged: (DateTime? newValue) {
+                    setState(() {
+                      _selectedDate = newValue;
+                    });
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<MapEntry<Product, int>> _getTopProducts(
+    List<Report> reports,
+    List<Report> allReports,
+  ) {
+    // If no specific date is selected, show all-time top products
+    final reportsToAnalyze = _selectedDate == null
+        ? allReports
+        : _getFilteredReports(reports);
+
     final Map<Product, int> productCounts = {};
-    if (currentReport != null) {
-      for (final sale in currentReport.sales) {
+    for (final report in reportsToAnalyze) {
+      for (final sale in report.sales) {
         for (final item in sale.items) {
           productCounts[item.product] =
               (productCounts[item.product] ?? 0) + item.quantity;
@@ -200,60 +352,79 @@ class _SalesChartState extends State<SalesChart> {
         }
 
         final reports = List<Report>.from(provider.reportsFor(widget.type));
+        final filteredReports = _getFilteredReports(reports);
         final allReports = [
           ...provider.reportsFor(ReportType.Daily),
           ...provider.reportsFor(ReportType.Weekly),
           ...provider.reportsFor(ReportType.Monthly),
         ];
-        final topProducts = _getTopProducts(reports);
+        final topProducts = _getTopProducts(reports, allReports);
         final now = DateTime.now();
-        // Today's revenue
-        final todayRevenue = allReports
-            .where(
-              (r) =>
-                  r.date.year == now.year &&
-                  r.date.month == now.month &&
-                  r.date.day == now.day,
-            )
-            .fold(0.0, (sum, r) => sum + r.totalSales);
-        // This week's revenue
-        final weekStart = now.subtract(Duration(days: now.weekday - 1));
-        final weekEnd = weekStart.add(const Duration(days: 6));
-        final weekRevenue = allReports
-            .where(
-              (r) =>
-                  r.date.isAfter(
-                    weekStart.subtract(const Duration(microseconds: 1)),
-                  ) &&
-                  r.date.isBefore(weekEnd.add(const Duration(days: 1))),
-            )
-            .fold(0.0, (sum, r) => sum + r.totalSales);
-        // This month's revenue
-        final monthStart = DateTime(now.year, now.month, 1);
-        final nextMonth = DateTime(now.year, now.month + 1, 1);
-        final monthRevenue = allReports
-            .where(
-              (r) =>
-                  r.date.isAfter(
-                    monthStart.subtract(const Duration(microseconds: 1)),
-                  ) &&
-                  r.date.isBefore(nextMonth),
-            )
-            .fold(0.0, (sum, r) => sum + r.totalSales);
-        // All time revenue
-        final allTimeRevenue = allReports.fold(
+        // Calculate revenue for selected date/period or current period if no selection
+        double currentPeriodRevenue;
+        double allTimeRevenue = allReports.fold(
           0.0,
           (sum, r) => sum + r.totalSales,
         );
+
+        if (_selectedDate == null) {
+          // Use current period logic when no date selected
+          switch (widget.type) {
+            case ReportType.Daily:
+              currentPeriodRevenue = allReports
+                  .where(
+                    (r) =>
+                        r.date.year == now.year &&
+                        r.date.month == now.month &&
+                        r.date.day == now.day,
+                  )
+                  .fold(0.0, (sum, r) => sum + r.totalSales);
+              break;
+            case ReportType.Weekly:
+              final weekStart = now.subtract(Duration(days: now.weekday - 1));
+              final weekEnd = weekStart.add(const Duration(days: 6));
+              currentPeriodRevenue = allReports
+                  .where(
+                    (r) =>
+                        r.date.isAfter(
+                          weekStart.subtract(const Duration(microseconds: 1)),
+                        ) &&
+                        r.date.isBefore(weekEnd.add(const Duration(days: 1))),
+                  )
+                  .fold(0.0, (sum, r) => sum + r.totalSales);
+              break;
+            case ReportType.Monthly:
+              final monthStart = DateTime(now.year, now.month, 1);
+              final nextMonth = DateTime(now.year, now.month + 1, 1);
+              currentPeriodRevenue = allReports
+                  .where(
+                    (r) =>
+                        r.date.isAfter(
+                          monthStart.subtract(const Duration(microseconds: 1)),
+                        ) &&
+                        r.date.isBefore(nextMonth),
+                  )
+                  .fold(0.0, (sum, r) => sum + r.totalSales);
+              break;
+          }
+        } else {
+          // Use filtered reports for selected date
+          currentPeriodRevenue = filteredReports.fold(
+            0.0,
+            (sum, r) => sum + r.totalSales,
+          );
+        }
         return Padding(
           padding: const EdgeInsets.all(12.0),
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                _buildDateSelector(reports),
                 TopProductsAnalysis(
                   topProducts: topProducts,
                   type: widget.type,
+                  selectedDate: _selectedDate,
                 ),
                 Card(
                   color: Colors.teal[50],
@@ -265,7 +436,7 @@ class _SalesChartState extends State<SalesChart> {
                       children: [
                         if (widget.type == ReportType.Daily) ...[
                           Text(
-                            'Today: ₱${todayRevenue.toStringAsFixed(2)}',
+                            '${_selectedDate == null ? "Today" : "Selected Day"}: ₱${currentPeriodRevenue.toStringAsFixed(2)}',
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -282,7 +453,7 @@ class _SalesChartState extends State<SalesChart> {
                         ],
                         if (widget.type == ReportType.Weekly) ...[
                           Text(
-                            'This Week: ₱${weekRevenue.toStringAsFixed(2)}',
+                            '${_selectedDate == null ? "This Week" : "Selected Week"}: ₱${currentPeriodRevenue.toStringAsFixed(2)}',
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -299,7 +470,7 @@ class _SalesChartState extends State<SalesChart> {
                         ],
                         if (widget.type == ReportType.Monthly) ...[
                           Text(
-                            'This Month: ₱${monthRevenue.toStringAsFixed(2)}',
+                            '${_selectedDate == null ? "This Month" : "Selected Month"}: ₱${currentPeriodRevenue.toStringAsFixed(2)}',
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,

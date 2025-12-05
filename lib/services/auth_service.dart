@@ -12,7 +12,7 @@ class AuthService {
   Future<Auth?> getAuth() async {
     final db = await _dbHelper.database;
     final maps = await db.query('auth', limit: 1);
-    
+
     if (maps.isNotEmpty) {
       return Auth.fromMap(maps.first);
     }
@@ -23,7 +23,12 @@ class AuthService {
     final db = await _dbHelper.database;
     return await db.update(
       'auth',
-      {'password_hash': auth.passwordHash, 'updated_at': DateTime.now().toIso8601String()},
+      {
+        'password_hash': auth.passwordHash,
+        'security_question': auth.securityQuestion,
+        'security_answer_hash': auth.securityAnswerHash,
+        'updated_at': DateTime.now().toIso8601String(),
+      },
       where: 'id = ?',
       whereArgs: [auth.id],
     );
@@ -31,10 +36,6 @@ class AuthService {
 
   Future<int> delete(int id) async {
     final db = await _dbHelper.database;
-    return await db.delete(
-      'auth',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return await db.delete('auth', where: 'id = ?', whereArgs: [id]);
   }
 }

@@ -65,13 +65,14 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
       if (image != null) {
         // Save to app directory
         final appDir = await getApplicationDocumentsDirectory();
-        final fileName = 'cover_photo_${DateTime.now().millisecondsSinceEpoch}.jpg';
+        final fileName =
+            'cover_photo_${DateTime.now().millisecondsSinceEpoch}.jpg';
         final savedImage = File('${appDir.path}/$fileName');
         await File(image.path).copy(savedImage.path);
 
         // Save path to shared preferences
         final prefs = await SharedPreferences.getInstance();
-        
+
         // Delete old cover photo if exists
         if (_coverPhotoPath != null) {
           try {
@@ -80,7 +81,7 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
             print('Error deleting old cover photo: $e');
           }
         }
-        
+
         await prefs.setString('cover_photo_path', savedImage.path);
 
         if (mounted) {
@@ -88,7 +89,10 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
             _coverPhotoPath = savedImage.path;
           });
 
-          _showTopNotification('Cover photo updated successfully', type: 'success');
+          _showTopNotification(
+            'Cover photo updated successfully',
+            type: 'success',
+          );
         }
       }
     } catch (e) {
@@ -143,7 +147,9 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
       builder: (BuildContext context) {
         return AlertDialog(
           title: const Text('Confirm Changes'),
-          content: Text('Change store name from "$_storeName" to "$newStoreName"?'),
+          content: Text(
+            'Change store name from "$_storeName" to "$newStoreName"?',
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
@@ -164,10 +170,10 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
 
   void _showTopNotification(String message, {String type = 'success'}) {
     final overlay = Overlay.of(context);
-    
+
     Color backgroundColor;
     IconData icon;
-    
+
     switch (type) {
       case 'success':
         backgroundColor = const Color(0xFF188654);
@@ -185,7 +191,7 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
         backgroundColor = const Color(0xFF188654);
         icon = Icons.check_circle;
     }
-    
+
     OverlayEntry? overlayEntry;
     overlayEntry = OverlayEntry(
       builder: (context) => _AnimatedNotification(
@@ -210,22 +216,25 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
     try {
       final appSettingsService = AppSettingsService();
       final settings = await appSettingsService.getSettings();
-      
+
       if (settings != null) {
         final updatedSettings = AppSettings(
           id: settings.id,
           storeName: newStoreName,
           isInitialized: settings.isInitialized,
         );
-        
+
         await appSettingsService.update(updatedSettings);
-        
+
         if (mounted) {
           setState(() {
             _storeName = newStoreName;
           });
-          
-          _showTopNotification('Store name updated successfully', type: 'success');
+
+          _showTopNotification(
+            'Store name updated successfully',
+            type: 'success',
+          );
         }
       }
     } catch (e) {
@@ -240,9 +249,11 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
     await ScreenSecurity.enable();
 
     final formKey = GlobalKey<FormState>();
-    final TextEditingController currentPasswordController = TextEditingController();
+    final TextEditingController currentPasswordController =
+        TextEditingController();
     final TextEditingController newPasswordController = TextEditingController();
-    final TextEditingController confirmPasswordController = TextEditingController();
+    final TextEditingController confirmPasswordController =
+        TextEditingController();
 
     showDialog(
       context: context,
@@ -346,18 +357,23 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
     });
   }
 
-  Future<void> _handlePasswordReset(String currentPassword, String newPassword) async {
+  Future<void> _handlePasswordReset(
+    String currentPassword,
+    String newPassword,
+  ) async {
     try {
       final authService = AuthService();
       final auth = await authService.getAuth();
-      
+
       if (auth == null) {
         _showTopNotification('Authentication error', type: 'error');
         return;
       }
 
       // Verify current password
-      final currentHash = sha256.convert(utf8.encode(currentPassword)).toString();
+      final currentHash = sha256
+          .convert(utf8.encode(currentPassword))
+          .toString();
       if (currentHash != auth.passwordHash) {
         _showTopNotification('Current password is incorrect', type: 'error');
         return;
@@ -368,6 +384,8 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
       final updatedAuth = Auth(
         id: auth.id,
         passwordHash: newHash,
+        securityQuestion: auth.securityQuestion,
+        securityAnswerHash: auth.securityAnswerHash,
         createdAt: auth.createdAt,
         updatedAt: DateTime.now().toIso8601String(),
       );
@@ -418,17 +436,15 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
       // TODO: Open scanner
       return;
     }
-    
+
     if (index == 0) {
       // Home - navigate back to main menu with fade transition
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
-          pageBuilder: (context, animation, secondaryAnimation) => const MainMenuScreen(),
+          pageBuilder: (context, animation, secondaryAnimation) =>
+              const MainMenuScreen(),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            return FadeTransition(
-              opacity: animation,
-              child: child,
-            );
+            return FadeTransition(opacity: animation, child: child);
           },
           transitionDuration: const Duration(milliseconds: 300),
         ),
@@ -523,7 +539,7 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
                   ],
                 ),
               ),
-              
+
               Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
@@ -544,7 +560,10 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
                     TextButton(
                       onPressed: _showEditStoreNameDialog,
                       style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                          horizontal: 8,
+                        ),
                         alignment: Alignment.centerLeft,
                       ),
                       child: Row(
@@ -567,19 +586,19 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
                         ],
                       ),
                     ),
-                    
+
                     // Divider Line
-                    const Divider(
-                      thickness: 1,
-                      color: Colors.grey,
-                    ),
+                    const Divider(thickness: 1, color: Colors.grey),
                     const SizedBox(height: 8),
-                    
+
                     // Reset Password Option
                     TextButton(
                       onPressed: _resetPassword,
                       style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                          horizontal: 8,
+                        ),
                         alignment: Alignment.centerLeft,
                       ),
                       child: Row(
@@ -601,21 +620,20 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
                         ],
                       ),
                     ),
-                    
+
                     // Logout Option
                     TextButton(
                       onPressed: _confirmLogout,
                       style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                          horizontal: 8,
+                        ),
                         alignment: Alignment.centerLeft,
                       ),
                       child: Row(
                         children: [
-                          const Icon(
-                            Icons.logout,
-                            color: Colors.red,
-                            size: 28,
-                          ),
+                          const Icon(Icons.logout, color: Colors.red, size: 28),
                           const SizedBox(width: 16),
                           const Text(
                             'Logout',
@@ -650,10 +668,7 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
         child: Container(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(
-              color: Colors.white,
-              width: 3,
-            ),
+            border: Border.all(color: Colors.white, width: 3),
           ),
           child: FloatingActionButton(
             onPressed: () => _onBottomNavTapped(1),
@@ -704,25 +719,25 @@ class _ConfigMenuScreenState extends State<ConfigMenuScreen> {
                 child: IconButton(
                   icon: Icon(
                     Icons.home,
-                    color: _selectedIndex == 0 
-                        ? const Color(0xFF188654) 
+                    color: _selectedIndex == 0
+                        ? const Color(0xFF188654)
                         : Colors.grey,
                     size: 28,
                   ),
                   onPressed: () => _onBottomNavTapped(0),
                 ),
               ),
-              
+
               // Spacer for center scanner button
               const Expanded(child: SizedBox()),
-              
+
               // Profile button (active)
               Expanded(
                 child: IconButton(
                   icon: Icon(
                     Icons.person,
-                    color: _selectedIndex == 2 
-                        ? const Color(0xFF188654) 
+                    color: _selectedIndex == 2
+                        ? const Color(0xFF188654)
                         : Colors.grey,
                     size: 28,
                   ),
@@ -764,7 +779,7 @@ class _AnimatedNotificationState extends State<_AnimatedNotification>
   @override
   void initState() {
     super.initState();
-    
+
     _controller = AnimationController(
       duration: const Duration(milliseconds: 500),
       vsync: this,
@@ -773,20 +788,25 @@ class _AnimatedNotificationState extends State<_AnimatedNotification>
     // Bounce in effect
     _scaleAnimation = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween<double>(begin: 0.0, end: 1.1)
-            .chain(CurveTween(curve: Curves.easeOut)),
+        tween: Tween<double>(
+          begin: 0.0,
+          end: 1.1,
+        ).chain(CurveTween(curve: Curves.easeOut)),
         weight: 50,
       ),
       TweenSequenceItem(
-        tween: Tween<double>(begin: 1.1, end: 1.0)
-            .chain(CurveTween(curve: Curves.easeInOut)),
+        tween: Tween<double>(
+          begin: 1.1,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.easeInOut)),
         weight: 50,
       ),
     ]).animate(_controller);
 
-    _opacityAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeIn),
-    );
+    _opacityAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeIn));
 
     _controller.forward();
 
@@ -826,7 +846,10 @@ class _AnimatedNotificationState extends State<_AnimatedNotification>
               child: Material(
                 color: Colors.transparent,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: widget.backgroundColor,
                     borderRadius: BorderRadius.circular(8),
@@ -842,11 +865,7 @@ class _AnimatedNotificationState extends State<_AnimatedNotification>
                     mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
-                        widget.icon,
-                        color: Colors.white,
-                        size: 20,
-                      ),
+                      Icon(widget.icon, color: Colors.white, size: 20),
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(

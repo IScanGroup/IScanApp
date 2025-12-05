@@ -19,7 +19,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
     );
@@ -27,12 +27,14 @@ class DatabaseHelper {
 
   Future<void> _createDB(Database db, int version) async {
     await db.execute('''
-      CREATE TABLE auth (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        password_hash TEXT NOT NULL,
-        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-        updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-      )
+CREATE TABLE auth (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         password_hash TEXT NOT NULL,
+         security_question TEXT NOT NULL,
+         security_answer_hash TEXT NOT NULL,
+         created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+         updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+       )
     ''');
 
     await db.execute('''
@@ -83,9 +85,15 @@ class DatabaseHelper {
 
   Future<void> _upgradeDB(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
-      await db.execute('ALTER TABLE sales ADD COLUMN is_completed INTEGER NOT NULL DEFAULT 1');
-      
-      final sales = await db.query('sales', orderBy: 'created_at DESC', limit: 1);
+      await db.execute(
+        'ALTER TABLE sales ADD COLUMN is_completed INTEGER NOT NULL DEFAULT 1',
+      );
+
+      final sales = await db.query(
+        'sales',
+        orderBy: 'created_at DESC',
+        limit: 1,
+      );
       if (sales.isNotEmpty) {
         final mostRecentId = sales.first['id'] as int;
         await db.update(
@@ -95,6 +103,14 @@ class DatabaseHelper {
           whereArgs: [mostRecentId],
         );
       }
+    }
+    if (oldVersion < 3) {
+      await db.execute(
+        "ALTER TABLE auth ADD COLUMN security_question TEXT NOT NULL DEFAULT ''",
+      );
+      await db.execute(
+        "ALTER TABLE auth ADD COLUMN security_answer_hash TEXT NOT NULL DEFAULT ''",
+      );
     }
   }
 

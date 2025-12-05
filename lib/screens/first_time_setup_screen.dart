@@ -7,7 +7,6 @@ import '../services/app_settings_service.dart';
 import '../services/auth_service.dart';
 import '../database/seed_data.dart';
 import '../utils/screen_security.dart';
-import 'login_screen.dart';
 
 class FirstTimeSetupScreen extends StatefulWidget {
   const FirstTimeSetupScreen({super.key});
@@ -21,9 +20,19 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
   final _storeNameController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  final _securityAnswerController = TextEditingController();
+  String _selectedSecurityQuestion = 'What is your mother\'s maiden name?';
   bool _isLoading = false;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
+
+  final List<String> _securityQuestions = [
+    'What is your mother\'s maiden name?',
+    'What was the name of your first pet?',
+    'What was the name of your elementary school?',
+    'What is your favorite food?',
+    'What city were you born in?',
+  ];
 
   @override
   void initState() {
@@ -37,6 +46,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
     _storeNameController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _securityAnswerController.dispose();
     super.dispose();
   }
 
@@ -67,21 +77,20 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
       );
 
       final passwordHash = _hashPassword(_passwordController.text);
+      final securityAnswerHash = _hashPassword(_securityAnswerController.text);
       await authService.create(
-        Auth(passwordHash: passwordHash),
-      );
-
-      if (!mounted) return;
-
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => const LoginScreen()),
+        Auth(
+          passwordHash: passwordHash,
+          securityQuestion: _selectedSecurityQuestion,
+          securityAnswerHash: securityAnswerHash,
+        ),
       );
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error: $e')));
 
       setState(() {
         _isLoading = false;
@@ -101,29 +110,66 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Image.asset(
-                  'assets/images/iSCANLogo.png',
-                  width: 120,
-                  height: 120,
-                ),
-                const SizedBox(height: 24),
+                children: [
+                  Image.asset(
+                    'assets/images/iSCANLogo.png',
+                    width: 120,
+                    height: 120,
+                  ),
+                  const SizedBox(height: 24),
                   Text(
                     'Welcome to IScan',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                      fontWeight: FontWeight.bold,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Let\'s set up your store',
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: Colors.grey[600],
-                        ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyLarge?.copyWith(color: Colors.grey[600]),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 48),
+                  DropdownButtonFormField<String>(
+                    initialValue: _selectedSecurityQuestion,
+                    decoration: const InputDecoration(
+                      labelText: 'Security Question',
+                      prefixIcon: Icon(Icons.security),
+                      border: OutlineInputBorder(),
+                    ),
+                    items: _securityQuestions
+                        .map(
+                          (question) => DropdownMenuItem(
+                            value: question,
+                            child: Text(question),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        _selectedSecurityQuestion = value!;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _securityAnswerController,
+                    decoration: const InputDecoration(
+                      labelText: 'Security Answer',
+                      prefixIcon: Icon(Icons.question_answer),
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Please enter your security answer';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
                   TextFormField(
                     controller: _storeNameController,
                     decoration: const InputDecoration(

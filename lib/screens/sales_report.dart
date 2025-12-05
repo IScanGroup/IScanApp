@@ -45,7 +45,7 @@ class TopProductsAnalysis extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Top 3 Products (${_periodLabel(type)})',
+              'Top 3 Products (${_periodLabel(type)})',
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),

@@ -31,12 +31,12 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
       ),
       home: const SplashScreen(),
-       routes: {
-         '/home': (context) => const HomeScreen(),
-         '/transaction-history': (context) => const TransactionHistoryScreen(),
-         '/sales-report': (context) => const SalesReportScreen(),
-         '/products': (context) => ProductListScreen(),
-       },
+      routes: {
+        '/home': (context) => const HomeScreen(),
+        '/transaction-history': (context) => const TransactionHistoryScreen(),
+        '/sales-report': (context) => SalesReportScreen(),
+        '/products': (context) => ProductListScreen(),
+      },
     );
   }
 }

@@ -33,7 +33,7 @@ class TopProductsAnalysis extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         child: Padding(
           padding: const EdgeInsets.all(12.0),
-          child: Text('No top products for ${_periodLabel(type)}.'),
+          child: Text('No top products for ${_periodLabel(type)}.'),
         ),
       );
     }
@@ -45,7 +45,7 @@ class TopProductsAnalysis extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Top 3 Products (${_periodLabel(type)})',
+              'Top 3 Products (${_periodLabel(type)})',
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
@@ -55,7 +55,7 @@ class TopProductsAnalysis extends StatelessWidget {
                     ? Icon(entry.key.icon)
                     : const Icon(Icons.shopping_cart),
                 title: Text(entry.key.name),
-                subtitle: Text('Sold: ${entry.value}'),
+                subtitle: Text('Sold: ${entry.value}'),
               ),
             ),
           ],
@@ -201,14 +201,32 @@ class _SalesChartState extends State<SalesChart> {
 
         final reports = List<Report>.from(provider.reportsFor(widget.type));
         final topProducts = _getTopProducts(reports);
-
+        final totalRevenue = reports.fold(0.0, (sum, r) => sum + r.totalSales);
         return Padding(
           padding: const EdgeInsets.all(12.0),
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TopProductsAnalysis(topProducts: topProducts, type: widget.type),
+                TopProductsAnalysis(
+                  topProducts: topProducts,
+                  type: widget.type,
+                ),
+                Card(
+                  color: Colors.teal[50],
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Text(
+                      'Total Revenue: ₱${totalRevenue.toStringAsFixed(2)}',
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF188654),
+                      ),
+                    ),
+                  ),
+                ),
                 Card(
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -239,8 +257,18 @@ class _SalesChartState extends State<SalesChart> {
 
   String _getMonthName(int month) {
     const monthNames = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return monthNames[month - 1];
   }
@@ -271,12 +299,10 @@ class _SalesChartState extends State<SalesChart> {
                 if (index < 0 || index >= reports.length) {
                   return null;
                 }
-                
                 final report = reports[index];
                 final date = report.date;
                 final monthName = _getMonthName(date.month);
                 String dateLabel;
-                
                 switch (type) {
                   case ReportType.Daily:
                     dateLabel = '$monthName ${date.day}, ${date.year}';
@@ -288,7 +314,6 @@ class _SalesChartState extends State<SalesChart> {
                     dateLabel = '$monthName ${date.year}';
                     break;
                 }
-                
                 return LineTooltipItem(
                   '$dateLabel\n${report.totalSales}',
                   const TextStyle(
@@ -302,17 +327,19 @@ class _SalesChartState extends State<SalesChart> {
             },
           ),
           handleBuiltInTouches: true,
-          touchCallback: (FlTouchEvent event, LineTouchResponse? touchResponse) {
-            if (event is FlTapUpEvent || event is FlPanEndEvent) {
-              setState(() {
-                _touchedIndex = null;
-              });
-            } else if (touchResponse != null && touchResponse.lineBarSpots != null) {
-              setState(() {
-                _touchedIndex = touchResponse.lineBarSpots!.first.spotIndex;
-              });
-            }
-          },
+          touchCallback:
+              (FlTouchEvent event, LineTouchResponse? touchResponse) {
+                if (event is FlTapUpEvent || event is FlPanEndEvent) {
+                  setState(() {
+                    _touchedIndex = null;
+                  });
+                } else if (touchResponse != null &&
+                    touchResponse.lineBarSpots != null) {
+                  setState(() {
+                    _touchedIndex = touchResponse.lineBarSpots!.first.spotIndex;
+                  });
+                }
+              },
         ),
         minX: minX,
         maxX: maxX,
@@ -339,15 +366,18 @@ class _SalesChartState extends State<SalesChart> {
               getTitlesWidget: (value, meta) {
                 final intIndex = value.round();
                 if (reports.isNotEmpty) {
-                  if (intIndex == 0 || 
-                      intIndex == (maxX / 2).round() || 
+                  if (intIndex == 0 ||
+                      intIndex == (maxX / 2).round() ||
                       intIndex == maxX.round()) {
                     if (intIndex >= 0 && intIndex < reports.length) {
                       final date = reports[intIndex].date;
                       final label = _labelForType(date, type);
                       return SideTitleWidget(
                         meta: meta,
-                        child: Text(label, style: const TextStyle(fontSize: 11)),
+                        child: Text(
+                          label,
+                          style: const TextStyle(fontSize: 11),
+                        ),
                       );
                     }
                   }
@@ -371,9 +401,13 @@ class _SalesChartState extends State<SalesChart> {
               getDotPainter: (spot, percent, barData, index) {
                 return FlDotCirclePainter(
                   radius: 4,
-                  color: _touchedIndex == index ? Colors.white : const Color(0xFF188654),
+                  color: _touchedIndex == index
+                      ? Colors.white
+                      : const Color(0xFF188654),
                   strokeWidth: 2,
-                  strokeColor: _touchedIndex == index ? const Color(0xFF188654) : Colors.white,
+                  strokeColor: _touchedIndex == index
+                      ? const Color(0xFF188654)
+                      : Colors.white,
                 );
               },
             ),

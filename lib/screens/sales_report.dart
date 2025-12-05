@@ -11,11 +11,11 @@ class TopProductsAnalysis extends StatelessWidget {
   final DateTime? selectedDate;
 
   const TopProductsAnalysis({
-    Key? key,
+    super.key,
     required this.topProducts,
     required this.type,
     this.selectedDate,
-  }) : super(key: key);
+  });
 
   String _periodLabel(ReportType type) {
     if (selectedDate == null) {
@@ -100,7 +100,7 @@ class SalesReportScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 4,
+      length: 3,
       child: Scaffold(
         body: ChangeNotifierProvider(
           create: (context) => ReportProvider(),
@@ -134,7 +134,6 @@ class SalesReportScreen extends StatelessWidget {
                           Tab(text: 'Daily'),
                           Tab(text: 'Weekly'),
                           Tab(text: 'Monthly'),
-                          Tab(text: 'Top Products'),
                         ],
                       ),
                     ),
@@ -147,7 +146,6 @@ class SalesReportScreen extends StatelessWidget {
                 SalesChart(type: ReportType.Daily),
                 SalesChart(type: ReportType.Weekly),
                 SalesChart(type: ReportType.Monthly),
-                TopProductsTab(),
               ],
             ),
           ),
@@ -171,7 +169,7 @@ class _SalesChartState extends State<SalesChart> {
 
   List<DateTime> _getAvailableDates(List<Report> reports) {
     final dates = reports.map((r) => r.date).toSet().toList();
-    dates.sort();
+    dates.sort((a, b) => b.compareTo(a)); // Reverse sort - most recent first
     return dates;
   }
 
@@ -257,7 +255,7 @@ class _SalesChartState extends State<SalesChart> {
           groupedDates.add(weekStart);
         }
       }
-      groupedDates.sort();
+      groupedDates.sort((a, b) => b.compareTo(a)); // Most recent first
     } else if (widget.type == ReportType.Monthly) {
       final Set<String> monthKeys = {};
       for (final date in availableDates) {
@@ -267,7 +265,7 @@ class _SalesChartState extends State<SalesChart> {
           groupedDates.add(DateTime(date.year, date.month, 1));
         }
       }
-      groupedDates.sort();
+      groupedDates.sort((a, b) => b.compareTo(a)); // Most recent first
     }
 
     return Card(
@@ -693,53 +691,5 @@ class _SalesChartState extends State<SalesChart> {
       case ReportType.Monthly:
         return '${date.month}/${date.year.toString().substring(2)}';
     }
-  }
-}
-
-class TopProductsTab extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<ReportProvider>(
-      builder: (context, provider, child) {
-        return FutureBuilder<List<MapEntry<Product, int>>>(
-          future: provider.getTopProductsAllTime(),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            final topProducts = snapshot.data ?? [];
-            if (topProducts.isEmpty) {
-              return Center(child: Text('No sales data available.'));
-            }
-            return Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Card(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const SizedBox(height: 16),
-                    Text(
-                      'Top 3 Products (All Time)',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 16),
-                    ...topProducts.map(
-                      (entry) => ListTile(
-                        leading: entry.key.icon != null
-                            ? Icon(entry.key.icon)
-                            : const Icon(Icons.shopping_cart),
-                        title: Text(entry.key.name),
-                        subtitle: Text('Sold: ${entry.value}'),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
   }
 }

@@ -200,8 +200,51 @@ class _SalesChartState extends State<SalesChart> {
         }
 
         final reports = List<Report>.from(provider.reportsFor(widget.type));
+        final allReports = [
+          ...provider.reportsFor(ReportType.Daily),
+          ...provider.reportsFor(ReportType.Weekly),
+          ...provider.reportsFor(ReportType.Monthly),
+        ];
         final topProducts = _getTopProducts(reports);
-        final totalRevenue = reports.fold(0.0, (sum, r) => sum + r.totalSales);
+        final now = DateTime.now();
+        // Today's revenue
+        final todayRevenue = allReports
+            .where(
+              (r) =>
+                  r.date.year == now.year &&
+                  r.date.month == now.month &&
+                  r.date.day == now.day,
+            )
+            .fold(0.0, (sum, r) => sum + r.totalSales);
+        // This week's revenue
+        final weekStart = now.subtract(Duration(days: now.weekday - 1));
+        final weekEnd = weekStart.add(const Duration(days: 6));
+        final weekRevenue = allReports
+            .where(
+              (r) =>
+                  r.date.isAfter(
+                    weekStart.subtract(const Duration(microseconds: 1)),
+                  ) &&
+                  r.date.isBefore(weekEnd.add(const Duration(days: 1))),
+            )
+            .fold(0.0, (sum, r) => sum + r.totalSales);
+        // This month's revenue
+        final monthStart = DateTime(now.year, now.month, 1);
+        final nextMonth = DateTime(now.year, now.month + 1, 1);
+        final monthRevenue = allReports
+            .where(
+              (r) =>
+                  r.date.isAfter(
+                    monthStart.subtract(const Duration(microseconds: 1)),
+                  ) &&
+                  r.date.isBefore(nextMonth),
+            )
+            .fold(0.0, (sum, r) => sum + r.totalSales);
+        // All time revenue
+        final allTimeRevenue = allReports.fold(
+          0.0,
+          (sum, r) => sum + r.totalSales,
+        );
         return Padding(
           padding: const EdgeInsets.all(12.0),
           child: SingleChildScrollView(
@@ -217,13 +260,61 @@ class _SalesChartState extends State<SalesChart> {
                   margin: const EdgeInsets.only(bottom: 12),
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
-                    child: Text(
-                      'Total Revenue: ₱${totalRevenue.toStringAsFixed(2)}',
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF188654),
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (widget.type == ReportType.Daily) ...[
+                          Text(
+                            'Today: ₱${todayRevenue.toStringAsFixed(2)}',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'All Time: ₱${allTimeRevenue.toStringAsFixed(2)}',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                        if (widget.type == ReportType.Weekly) ...[
+                          Text(
+                            'This Week: ₱${weekRevenue.toStringAsFixed(2)}',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'All Time: ₱${allTimeRevenue.toStringAsFixed(2)}',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                        if (widget.type == ReportType.Monthly) ...[
+                          Text(
+                            'This Month: ₱${monthRevenue.toStringAsFixed(2)}',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'All Time: ₱${allTimeRevenue.toStringAsFixed(2)}',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ),

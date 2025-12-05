@@ -5,7 +5,6 @@ import 'package:IScan/providers/report_provider.dart';
 import 'package:IScan/models/report.dart';
 import 'package:IScan/models/product.dart';
 
-// Top 3 products analysis widget
 class TopProductsAnalysis extends StatelessWidget {
   final List<MapEntry<Product, int>> topProducts;
   final ReportType type;
@@ -24,8 +23,6 @@ class TopProductsAnalysis extends StatelessWidget {
         return "This Week";
       case ReportType.Monthly:
         return "This Month";
-      default:
-        return "";
     }
   }
 
@@ -131,16 +128,22 @@ class SalesReportScreen extends StatelessWidget {
   }
 }
 
-class SalesChart extends StatelessWidget {
+class SalesChart extends StatefulWidget {
   final ReportType type;
   const SalesChart({super.key, required this.type});
 
-  // Helper to get top 3 products for the current period
+  @override
+  State<SalesChart> createState() => _SalesChartState();
+}
+
+class _SalesChartState extends State<SalesChart> {
+  int? _touchedIndex;
+
   List<MapEntry<Product, int>> _getTopProducts(List<Report> reports) {
     final now = DateTime.now();
     Report? currentReport;
 
-    if (type == ReportType.Daily) {
+    if (widget.type == ReportType.Daily) {
       final todayReports = reports.where(
         (r) =>
             r.date.year == now.year &&
@@ -150,7 +153,7 @@ class SalesChart extends StatelessWidget {
       currentReport = todayReports.isNotEmpty
           ? todayReports.first
           : (reports.isNotEmpty ? reports.first : null);
-    } else if (type == ReportType.Weekly) {
+    } else if (widget.type == ReportType.Weekly) {
       final weekStart = now.subtract(Duration(days: now.weekday - 1));
       final weekReports = reports.where(
         (r) =>
@@ -161,7 +164,7 @@ class SalesChart extends StatelessWidget {
       currentReport = weekReports.isNotEmpty
           ? weekReports.first
           : (reports.isNotEmpty ? reports.first : null);
-    } else if (type == ReportType.Monthly) {
+    } else if (widget.type == ReportType.Monthly) {
       final monthStart = DateTime(now.year, now.month, 1);
       final monthReports = reports.where(
         (r) =>
@@ -196,7 +199,7 @@ class SalesChart extends StatelessWidget {
           return const Center(child: CircularProgressIndicator());
         }
 
-        final reports = List<Report>.from(provider.reportsFor(type));
+        final reports = List<Report>.from(provider.reportsFor(widget.type));
         final topProducts = _getTopProducts(reports);
 
         return Padding(
@@ -205,7 +208,7 @@ class SalesChart extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TopProductsAnalysis(topProducts: topProducts, type: type),
+                TopProductsAnalysis(topProducts: topProducts, type: widget.type),
                 Card(
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -217,12 +220,12 @@ class SalesChart extends StatelessWidget {
                     child: reports.isEmpty
                         ? Center(
                             child: Text(
-                              'No ${type.toString().split('.').last} data to display',
+                              'No ${widget.type.toString().split('.').last} data to display',
                             ),
                           )
                         : SizedBox(
                             height: 300,
-                            child: _buildLineChart(reports, type),
+                            child: _buildLineChart(reports, widget.type),
                           ),
                   ),
                 ),
@@ -234,12 +237,17 @@ class SalesChart extends StatelessWidget {
     );
   }
 
-  Widget _buildLineChart(List<Report> reports, ReportType type) {
-    // Ensure ascending order by date
-    reports.sort((a, b) => a.date.compareTo(b.date));
+  String _getMonthName(int month) {
+    const monthNames = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+    return monthNames[month - 1];
+  }
 
+  Widget _buildLineChart(List<Report> reports, ReportType type) {
+    reports.sort((a, b) => a.date.compareTo(b.date));
     final int n = reports.length;
-    // Create spots: x is index, y is totalSales
     final spots = <FlSpot>[];
     double maxY = 0;
     for (int i = 0; i < n; i++) {
@@ -247,8 +255,6 @@ class SalesChart extends StatelessWidget {
       if (y > maxY) maxY = y;
       spots.add(FlSpot(i.toDouble(), y));
     }
-
-    // Ensure min/max ranges
     final minX = 0.0;
     final maxX = (n - 1).toDouble().clamp(0.0, double.infinity);
     final minY = 0.0;
@@ -256,6 +262,58 @@ class SalesChart extends StatelessWidget {
 
     return LineChart(
       LineChartData(
+        lineTouchData: LineTouchData(
+          touchTooltipData: LineTouchTooltipData(
+            getTooltipColor: (touchedSpot) => Colors.white,
+            getTooltipItems: (touchedSpots) {
+              return touchedSpots.map((touchedSpot) {
+                final index = touchedSpot.spotIndex;
+                if (index < 0 || index >= reports.length) {
+                  return null;
+                }
+                
+                final report = reports[index];
+                final date = report.date;
+                final monthName = _getMonthName(date.month);
+                String dateLabel;
+                
+                switch (type) {
+                  case ReportType.Daily:
+                    dateLabel = '$monthName ${date.day}, ${date.year}';
+                    break;
+                  case ReportType.Weekly:
+                    dateLabel = '$monthName ${date.day}, ${date.year}';
+                    break;
+                  case ReportType.Monthly:
+                    dateLabel = '$monthName ${date.year}';
+                    break;
+                }
+                
+                return LineTooltipItem(
+                  '$dateLabel\n${report.totalSales}',
+                  const TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                  textAlign: TextAlign.center,
+                );
+              }).toList();
+            },
+          ),
+          handleBuiltInTouches: true,
+          touchCallback: (FlTouchEvent event, LineTouchResponse? touchResponse) {
+            if (event is FlTapUpEvent || event is FlPanEndEvent) {
+              setState(() {
+                _touchedIndex = null;
+              });
+            } else if (touchResponse != null && touchResponse.lineBarSpots != null) {
+              setState(() {
+                _touchedIndex = touchResponse.lineBarSpots!.first.spotIndex;
+              });
+            }
+          },
+        ),
         minX: minX,
         maxX: maxX,
         minY: minY,
@@ -280,15 +338,22 @@ class SalesChart extends StatelessWidget {
               reservedSize: 36,
               getTitlesWidget: (value, meta) {
                 final intIndex = value.round();
-                if (intIndex < 0 || intIndex >= reports.length) {
+                if (reports.isNotEmpty) {
+                  if (intIndex == 0 || 
+                      intIndex == (maxX / 2).round() || 
+                      intIndex == maxX.round()) {
+                    if (intIndex >= 0 && intIndex < reports.length) {
+                      final date = reports[intIndex].date;
+                      final label = _labelForType(date, type);
+                      return SideTitleWidget(
+                        meta: meta,
+                        child: Text(label, style: const TextStyle(fontSize: 11)),
+                      );
+                    }
+                  }
                   return const SizedBox.shrink();
                 }
-                final date = reports[intIndex].date;
-                final label = _labelForType(date, type);
-                return SideTitleWidget(
-                  meta: meta,
-                  child: Text(label, style: const TextStyle(fontSize: 11)),
-                );
+                return const SizedBox.shrink();
               },
             ),
           ),
@@ -301,7 +366,17 @@ class SalesChart extends StatelessWidget {
             isCurved: true,
             barWidth: 3,
             color: const Color(0xFF188654),
-            dotData: FlDotData(show: true),
+            dotData: FlDotData(
+              show: true,
+              getDotPainter: (spot, percent, barData, index) {
+                return FlDotCirclePainter(
+                  radius: 4,
+                  color: _touchedIndex == index ? Colors.white : const Color(0xFF188654),
+                  strokeWidth: 2,
+                  strokeColor: _touchedIndex == index ? const Color(0xFF188654) : Colors.white,
+                );
+              },
+            ),
             belowBarData: BarAreaData(
               show: true,
               color: const Color(0xFF188654).withOpacity(0.15),

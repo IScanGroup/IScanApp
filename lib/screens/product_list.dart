@@ -15,10 +15,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
   final ProductService _service = ProductService();
   late List<Product> _products;
   late final ScrollController _scrollController;
-  bool _isInitialLoading = true; // show full-screen loader until first load
-  bool _isFetching = false; // background refresh indicator
-  
-  // Add search related variables
+  bool _isInitialLoading = true; 
+  bool _isFetching = false; 
   final TextEditingController _searchController = TextEditingController();
   List<Product> _filteredProducts = [];
   bool _isSearching = false;
@@ -30,8 +28,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
     _products = [];
     _filteredProducts = [];
     _loadProducts(initial: true);
-    
-    // Add listener for search text changes
     _searchController.addListener(() {
       _filterProducts();
     });
@@ -59,10 +55,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
       final list = await _service.getAll();
       setState(() {
         _products = list;
-        _filteredProducts = list; // Initialize filtered list with all products
+        _filteredProducts = list; 
       });
     } catch (_) {
-      // ignore here; UI will show error text when appropriate
     } finally {
       setState(() {
         _isInitialLoading = false;
@@ -70,8 +65,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
       });
     }
   }
-
-  // Add search filtering method
   void _filterProducts() {
     final query = _searchController.text.toLowerCase().trim();
     
@@ -488,7 +481,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
         },
         body: Column(
           children: [
-            // Add search bar below app bar
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Container(
@@ -524,11 +516,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 ),
               ),
             ),
-            
-            // Add small space below search bar
             const SizedBox(height: 8),
-            
-            // Add search results info
+
             if (_isSearching && _filteredProducts.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -552,8 +541,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
                   ],
                 ),
               ),
-            
-            // Add space between search info and products
             const SizedBox(height: 4),
             
             if (_isFetching) const LinearProgressIndicator(minHeight: 3),

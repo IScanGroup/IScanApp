@@ -17,18 +17,30 @@ class _ProductListScreenState extends State<ProductListScreen> {
   late final ScrollController _scrollController;
   bool _isInitialLoading = true; // show full-screen loader until first load
   bool _isFetching = false; // background refresh indicator
+  
+  // Add search related variables
+  final TextEditingController _searchController = TextEditingController();
+  List<Product> _filteredProducts = [];
+  bool _isSearching = false;
 
   @override
   void initState() {
     super.initState();
     _scrollController = ScrollController();
     _products = [];
+    _filteredProducts = [];
     _loadProducts(initial: true);
+    
+    // Add listener for search text changes
+    _searchController.addListener(() {
+      _filterProducts();
+    });
   }
 
   @override
   void dispose() {
     _scrollController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -47,6 +59,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
       final list = await _service.getAll();
       setState(() {
         _products = list;
+        _filteredProducts = list; // Initialize filtered list with all products
       });
     } catch (_) {
       // ignore here; UI will show error text when appropriate
@@ -56,6 +69,33 @@ class _ProductListScreenState extends State<ProductListScreen> {
         _isFetching = false;
       });
     }
+  }
+
+  // Add search filtering method
+  void _filterProducts() {
+    final query = _searchController.text.toLowerCase().trim();
+    
+    if (query.isEmpty) {
+      setState(() {
+        _filteredProducts = _products;
+        _isSearching = false;
+      });
+    } else {
+      setState(() {
+        _isSearching = true;
+        _filteredProducts = _products.where((product) {
+          return product.name.toLowerCase().contains(query);
+        }).toList();
+      });
+    }
+  }
+
+  // Clear search method
+  void _clearSearch() {
+    _searchController.clear();
+    setState(() {
+      _isSearching = false;
+    });
   }
 
   Future<void> _updateStock(Product p, int delta) async {
@@ -448,14 +488,105 @@ class _ProductListScreenState extends State<ProductListScreen> {
         },
         body: Column(
           children: [
+            // Add search bar below app bar
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: TextField(
+                  controller: _searchController,
+                  decoration: InputDecoration(
+                    hintText: 'Search products...',
+                    border: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                    suffixIcon: _isSearching || _searchController.text.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear, color: Colors.grey),
+                            onPressed: _clearSearch,
+                          )
+                        : null,
+                  ),
+                  onChanged: (_) => _filterProducts(),
+                ),
+              ),
+            ),
+            
+            // Add small space below search bar
+            const SizedBox(height: 8),
+            
+            // Add search results info
+            if (_isSearching && _filteredProducts.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Search results (${_filteredProducts.length})',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: _clearSearch,
+                      child: const Text(
+                        'Clear',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            
+            // Add space between search info and products
+            const SizedBox(height: 4),
+            
             if (_isFetching) const LinearProgressIndicator(minHeight: 3),
             Expanded(
               child: _isInitialLoading
                   ? const Center(child: CircularProgressIndicator())
-                  : (_products.isEmpty
-                        ? const Center(
-                            child: Text(
-                              'No products yet. Use the + button to add.',
+                  : ((_isSearching ? _filteredProducts : _products).isEmpty
+                        ? Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  _isSearching ? Icons.search_off : Icons.inventory_2_outlined,
+                                  size: 64,
+                                  color: Colors.grey,
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  _isSearching
+                                      ? 'No products found for "${_searchController.text}"'
+                                      : 'No products yet. Use the + button to add.',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                                if (_isSearching)
+                                  TextButton(
+                                    onPressed: _clearSearch,
+                                    child: const Text('Clear search'),
+                                  ),
+                              ],
                             ),
                           )
                         : RefreshIndicator(
@@ -464,11 +595,11 @@ class _ProductListScreenState extends State<ProductListScreen> {
                               controller: _scrollController,
                               physics: const AlwaysScrollableScrollPhysics(),
                               padding: const EdgeInsets.only(bottom: 24),
-                              itemCount: _products.length,
+                              itemCount: _isSearching ? _filteredProducts.length : _products.length,
                               separatorBuilder: (context, i) =>
                                   const Divider(height: 1),
                               itemBuilder: (context, i) =>
-                                  _buildTile(_products[i]),
+                                  _buildTile(_isSearching ? _filteredProducts[i] : _products[i]),
                             ),
                           )),
             ),

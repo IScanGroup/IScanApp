@@ -129,7 +129,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 TextFormField(
                   decoration: const InputDecoration(labelText: 'Name'),
                   validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Required' : null,
+                      (v == null || v.trim().isEmpty) ? 'Required' : null,
                   onSaved: (v) => name = v!.trim(),
                 ),
                 TextFormField(
@@ -137,7 +137,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                     labelText: 'Barcode (unique)',
                   ),
                   validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Required' : null,
+                      (v == null || v.trim().isEmpty) ? 'Required' : null,
                   onSaved: (v) => barcode = v!.trim(),
                 ),
                 TextFormField(
@@ -226,9 +226,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
   }
 
   Future<void> _adjustQuantityDialog(
-      Product p, {
-        bool setAbsolute = false,
-      }) async {
+    Product p, {
+    bool setAbsolute = false,
+  }) async {
     final formKey = GlobalKey<FormState>();
     String qtyText = '';
 
@@ -310,10 +310,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
     } else {
       leading = CircleAvatar(
         backgroundColor: isInactive ? Colors.grey.shade300 : null,
-        child: Icon(
-          Icons.inventory_2,
-          color: isInactive ? Colors.grey : null,
-        ),
+        child: Icon(Icons.inventory_2, color: isInactive ? Colors.grey : null),
       );
     }
 
@@ -423,72 +420,66 @@ class _ProductListScreenState extends State<ProductListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Column(
-        children: [
-          // GREEN HEADER with Inventory title vertically centered on the left
-          Container(
-            width: double.infinity,
-            height: 72,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            color: const Color(0xFF178552),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                IconButton(
-                  padding: const EdgeInsets.all(8),
-                  constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-                  icon: const Icon(Icons.arrow_back, color: Colors.white),
-                  onPressed: () => Navigator.pop(context),
-                ),
-                const SizedBox(width: 8),
-                const Expanded(
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      "Inventory",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+      body: NestedScrollView(
+        headerSliverBuilder: (context, innerBoxIsScrolled) {
+          return [
+            SliverAppBar(
+              title: const Text(
+                'Inventory',
+                style: TextStyle(color: Colors.white),
+              ),
+              iconTheme: IconThemeData(color: Colors.white),
+              pinned: true,
+              floating: true,
+              backgroundColor: const Color(0xFF188654),
+              titleTextStyle: TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+              foregroundColor: Colors.white,
+              toolbarHeight: 80,
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back, color: Colors.white),
+                onPressed: () => Navigator.pop(context),
+              ),
             ),
-          ),
-
-          // small fetch indicator shown while background refresh happens
-          if (_isFetching)
-            const LinearProgressIndicator(minHeight: 3),
-
-          Expanded(
-            child: _isInitialLoading
-                ? const Center(child: CircularProgressIndicator())
-                : (_products.isEmpty
-                    ? const Center(child: Text('No products yet. Use the + button to add.'))
-                    : RefreshIndicator(
-                        onRefresh: () async => await _loadProducts(),
-                        child: ListView.separated(
-                          controller: _scrollController,
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          itemCount: _products.length,
-                          separatorBuilder: (context, i) => const Divider(height: 1),
-                          itemBuilder: (context, i) => _buildTile(_products[i]),
-                        ),
-                      )),
-          ),
-        ],
+          ];
+        },
+        body: Column(
+          children: [
+            if (_isFetching) const LinearProgressIndicator(minHeight: 3),
+            Expanded(
+              child: _isInitialLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : (_products.isEmpty
+                        ? const Center(
+                            child: Text(
+                              'No products yet. Use the + button to add.',
+                            ),
+                          )
+                        : RefreshIndicator(
+                            onRefresh: () async => await _loadProducts(),
+                            child: ListView.separated(
+                              controller: _scrollController,
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: const EdgeInsets.only(bottom: 24),
+                              itemCount: _products.length,
+                              separatorBuilder: (context, i) =>
+                                  const Divider(height: 1),
+                              itemBuilder: (context, i) =>
+                                  _buildTile(_products[i]),
+                            ),
+                          )),
+            ),
+          ],
+        ),
       ),
-
       floatingActionButton: FloatingActionButton(
         onPressed: _showAddProductDialog,
         tooltip: 'Add product',
-        backgroundColor: const Color(0xFF178552),
-        child: const Icon(
-          Icons.add,
-          color: Colors.white,
-        ),
+        backgroundColor: const Color(0xFF188654),
+        child: const Icon(Icons.add, color: Colors.white),
       ),
     );
   }

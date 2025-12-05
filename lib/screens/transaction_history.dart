@@ -17,10 +17,20 @@ class TransactionHistoryScreen extends StatelessWidget {
             headerSliverBuilder: (context, innerBoxIsScrolled) {
               return [
                 SliverAppBar(
-                  title: const Text('Transaction History'),
+                  title: const Text(
+                    'Transaction History',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                  iconTheme: IconThemeData(color: Colors.white),
                   pinned: true,
                   floating: true,
                   backgroundColor: const Color(0xFF188654),
+                  titleTextStyle: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  foregroundColor: Colors.white,
 
                   bottom: PreferredSize(
                     preferredSize: const Size.fromHeight(48),

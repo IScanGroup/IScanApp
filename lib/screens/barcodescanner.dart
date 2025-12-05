@@ -94,27 +94,30 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
-        title: const Text('IScan Barcode Scanner'),
-  backgroundColor: const Color.fromARGB(255, 52, 253, 136),
-  actions: [
-    IconButton(
-      icon: const Icon(Icons.flash_on),
-      onPressed: () => cameraController.toggleTorch(),
-    ),
-    // Add debug button
-    IconButton(
-      icon: const Icon(Icons.bug_report),
-      onPressed: _debugSales,
-      tooltip: 'Debug Sales',
-    ),
-    if (_saleItems.isNotEmpty)
-      IconButton(
-        icon: const Icon(Icons.check_circle),
-        onPressed: _confirmSale,
-        tooltip: 'Confirm Sale',
+        title: const Text(
+          'IScan Barcode Scanner',
+          style: TextStyle(color: Colors.white),
+        ),
+        backgroundColor: const Color(0xFF188654),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.flash_on),
+            onPressed: () => cameraController.toggleTorch(),
+          ),
+          // Add debug button
+          IconButton(
+            icon: const Icon(Icons.bug_report),
+            onPressed: _debugSales,
+            tooltip: 'Debug Sales',
+          ),
+          if (_saleItems.isNotEmpty)
+            IconButton(
+              icon: const Icon(Icons.check_circle),
+              onPressed: _confirmSale,
+              tooltip: 'Confirm Sale',
+            ),
+        ],
       ),
-  ],
-),
       body: Stack(
         alignment: Alignment.center,
         children: [
@@ -197,9 +200,7 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
           if (_isProcessing)
             Container(
               color: Colors.black54,
-              child: const Center(
-                child: CircularProgressIndicator(),
-              ),
+              child: const Center(child: CircularProgressIndicator()),
             ),
         ],
       ),
@@ -210,7 +211,7 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
   Future<void> _debugSales() async {
     print('🔍 Manual sales debug triggered');
     await _scannerService.debugAllSales();
-    
+
     // Show a dialog with the info
     showDialog(
       context: context,
@@ -259,9 +260,9 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
         currentQuantity,
       );
 
-       if (quantity != null && quantity > 0) {
-         await _addOrUpdateSaleItem(product, quantity, existingItemIndex);
-       }
+      if (quantity != null && quantity > 0) {
+        await _addOrUpdateSaleItem(product, quantity, existingItemIndex);
+      }
     } catch (e) {
       _showErrorToast('Error scanning product: $e');
     } finally {
@@ -298,7 +299,9 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
         });
       }
 
-      await _playSound('audio/confirmation-upward sound effect __ confirmation button.mp3');
+      await _playSound(
+        'audio/confirmation-upward sound effect __ confirmation button.mp3',
+      );
       _showSuccessToast('Added ${product.name} x$quantity');
     } catch (e) {
       _showErrorToast('Error adding item: $e');
@@ -329,24 +332,37 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 25),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 25,
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [Colors.green.shade400, Colors.green.shade700],
+                          colors: [
+                            Colors.green.shade400,
+                            Colors.green.shade700,
+                          ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
                         borderRadius: BorderRadius.circular(15),
                       ),
-                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                        horizontal: 16,
+                      ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.qr_code, color: Colors.white, size: 22),
+                          const Icon(
+                            Icons.qr_code,
+                            color: Colors.white,
+                            size: 22,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -403,11 +419,17 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
                           color: Colors.green.shade600,
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.green.shade600, width: 2),
+                          borderSide: BorderSide(
+                            color: Colors.green.shade600,
+                            width: 2,
+                          ),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.green.shade300, width: 1.5),
+                          borderSide: BorderSide(
+                            color: Colors.green.shade300,
+                            width: 1.5,
+                          ),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         errorText: _validateQuantity(
@@ -444,7 +466,8 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
                               vertical: 10,
                             ),
                           ),
-                          onPressed: _validateQuantity(
+                          onPressed:
+                              _validateQuantity(
                                     quantityController.text,
                                     product.stockQuantity,
                                     currentQuantity,
@@ -471,13 +494,18 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
     );
   }
 
-  String? _validateQuantity(String input, int stockQuantity, int currentQuantity) {
+  String? _validateQuantity(
+    String input,
+    int stockQuantity,
+    int currentQuantity,
+  ) {
     if (input.isEmpty) return 'Please enter quantity';
     final quantity = int.tryParse(input);
     if (quantity == null) return 'Please enter a valid number';
     if (quantity <= 0) return 'Quantity must be greater than 0';
 
-    final totalRequested = quantity + (currentQuantity > 0 ? 0 : currentQuantity);
+    final totalRequested =
+        quantity + (currentQuantity > 0 ? 0 : currentQuantity);
     if (totalRequested > stockQuantity) {
       return 'Only $stockQuantity available in stock';
     }
@@ -495,7 +523,11 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
         color: Colors.white.withOpacity(0.95),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         boxShadow: const [
-          BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, -2)),
+          BoxShadow(
+            color: Colors.black26,
+            blurRadius: 8,
+            offset: Offset(0, -2),
+          ),
         ],
       ),
       child: Column(
@@ -542,9 +574,9 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
                 const Spacer(),
                 if (_saleItems.isNotEmpty)
                   ElevatedButton.icon(
-                     onPressed: () async {
-                                     await _confirmSale();
-                     },
+                    onPressed: () async {
+                      await _confirmSale();
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.green.shade600,
                       foregroundColor: Colors.white,
@@ -613,7 +645,9 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
             Text(
               'Remaining Stock: $remainingStock',
               style: TextStyle(
-                color: remainingStock <= 2 ? Colors.orange.shade700 : Colors.grey.shade600,
+                color: remainingStock <= 2
+                    ? Colors.orange.shade700
+                    : Colors.grey.shade600,
                 fontSize: 12,
               ),
             ),
@@ -637,7 +671,9 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
               width: 40,
               child: TextField(
                 textAlign: TextAlign.center,
-                controller: TextEditingController(text: item.quantity.toString()),
+                controller: TextEditingController(
+                  text: item.quantity.toString(),
+                ),
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(
                   border: InputBorder.none,
@@ -681,7 +717,9 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
 
   Future<void> _updateItemQuantity(SaleItem item, int newQuantity) async {
     if (newQuantity > item.product.stockQuantity) {
-      _showErrorToast('Cannot exceed available stock: ${item.product.stockQuantity}');
+      _showErrorToast(
+        'Cannot exceed available stock: ${item.product.stockQuantity}',
+      );
       return;
     }
 
@@ -727,7 +765,7 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
     }
   }
 
-    Future<void> _confirmSale() async {
+  Future<void> _confirmSale() async {
     if (_saleItems.isEmpty) {
       _showErrorToast('No items to confirm');
       return;
@@ -750,22 +788,24 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
 
       print('🚀 Starting sale confirmation process...');
       final success = await _scannerService.confirmSale(sale);
-      
-       if (success) {
-         await _playSound('audio/confirmation-upward sound effect __ confirmation button.mp3');
-         _showSuccessToast('Sale confirmed successfully!');
-         
-         // Debug: Check all sales after confirmation
-         await _scannerService.debugAllSales();
-         
-         setState(() {
-           _saleItems.clear();
-           _currentSale = null;
-         });
-         await _initializeSale();
-       } else {
-         _showErrorToast('Failed to confirm sale');
-       }
+
+      if (success) {
+        await _playSound(
+          'audio/confirmation-upward sound effect __ confirmation button.mp3',
+        );
+        _showSuccessToast('Sale confirmed successfully!');
+
+        // Debug: Check all sales after confirmation
+        await _scannerService.debugAllSales();
+
+        setState(() {
+          _saleItems.clear();
+          _currentSale = null;
+        });
+        await _initializeSale();
+      } else {
+        _showErrorToast('Failed to confirm sale');
+      }
     } catch (e) {
       print('❌ Error in _confirmSale: $e');
       _showErrorToast('Error confirming sale: $e');
@@ -781,234 +821,255 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
     );
 
     return await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return Dialog(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Header
-                Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Colors.green.shade400, Colors.green.shade700],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.shopping_cart_checkout, color: Colors.white, size: 24),
-                      SizedBox(width: 8),
-                      Text(
-                        "Confirm Sale",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 20,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
-
-                // Order Summary
-                const Text(
-                  'Order Summary',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
-                  ),
-                ),
-                const SizedBox(height: 10),
-
-                // Items List
-                Container(
-                  constraints: const BoxConstraints(maxHeight: 200),
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: _saleItems.length,
-                    itemBuilder: (context, index) {
-                      final item = _saleItems[index];
-                      return Container(
-                        margin: const EdgeInsets.symmetric(vertical: 4),
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade50,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item.product.name,
-                                    style: const TextStyle(fontWeight: FontWeight.w500),
-                                  ),
-                                  Text(
-                                    '${item.quantity} × ₱${item.unitPrice.toStringAsFixed(2)}',
-                                    style: TextStyle(
-                                      color: Colors.grey.shade600,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Text(
-                              '₱${item.subtotal.toStringAsFixed(2)}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                                color: Colors.green,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                ),
-
-                const SizedBox(height: 15),
-                const Divider(),
-
-                // Total Amount
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Total Amount:',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                      Text(
-                        '₱${totalAmount.toStringAsFixed(2)}',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
-                          color: Colors.green,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-
-                // Warning Message
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.orange.shade50,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.orange.shade200),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.warning_amber, color: Colors.orange.shade700, size: 20),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'This action cannot be undone. Please review your order before confirming.',
-                          style: TextStyle(
-                            color: Colors.orange.shade800,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-
-                // Buttons
-                Row(
+          context: context,
+          barrierDismissible: false,
+          builder: (BuildContext context) {
+            return Dialog(
+              backgroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Container(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Expanded(
-                      child: TextButton(
-                        onPressed: () => Navigator.of(context).pop(false),
-                        style: TextButton.styleFrom(
-                          backgroundColor: Colors.grey.shade200,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
+                    // Header
+                    Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            Colors.green.shade400,
+                            Colors.green.shade700,
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
                         ),
-                        child: Text(
-                          'Cancel',
-                          style: TextStyle(
-                            color: Colors.grey.shade700,
-                            fontWeight: FontWeight.w600,
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                        horizontal: 16,
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.shopping_cart_checkout,
+                            color: Colors.white,
+                            size: 24,
                           ),
-                        ),
+                          SizedBox(width: 8),
+                          Text(
+                            "Confirm Sale",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 20,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: () => Navigator.of(context).pop(true),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green.shade600,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                    const SizedBox(height: 20),
+
+                    // Order Summary
+                    const Text(
+                      'Order Summary',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+
+                    // Items List
+                    Container(
+                      constraints: const BoxConstraints(maxHeight: 200),
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: _saleItems.length,
+                        itemBuilder: (context, index) {
+                          final item = _saleItems[index];
+                          return Container(
+                            margin: const EdgeInsets.symmetric(vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.grey.shade50,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        item.product.name,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${item.quantity} × ₱${item.unitPrice.toStringAsFixed(2)}',
+                                        style: TextStyle(
+                                          color: Colors.grey.shade600,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Text(
+                                  '₱${item.subtotal.toStringAsFixed(2)}',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.green,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+
+                    const SizedBox(height: 15),
+                    const Divider(),
+
+                    // Total Amount
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Total Amount:',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                          Text(
+                            '₱${totalAmount.toStringAsFixed(2)}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 18,
+                              color: Colors.green,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // Warning Message
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.orange.shade50,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.orange.shade200),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.warning_amber,
+                            color: Colors.orange.shade700,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'This action cannot be undone. Please review your order before confirming.',
+                              style: TextStyle(
+                                color: Colors.orange.shade800,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // Buttons
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextButton(
+                            onPressed: () => Navigator.of(context).pop(false),
+                            style: TextButton.styleFrom(
+                              backgroundColor: Colors.grey.shade200,
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                            child: Text(
+                              'Cancel',
+                              style: TextStyle(
+                                color: Colors.grey.shade700,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ),
                         ),
-                        child: const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.check_circle, size: 18),
-                            SizedBox(width: 6),
-                            Text(
-                              'Confirm Sale',
-                              style: TextStyle(fontWeight: FontWeight.w600),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () => Navigator.of(context).pop(true),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.green.shade600,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                             ),
-                          ],
+                            child: const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.check_circle, size: 18),
+                                SizedBox(width: 6),
+                                Text(
+                                  'Confirm Sale',
+                                  style: TextStyle(fontWeight: FontWeight.w600),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
-        );
-      },
-    ) ?? false; // Return false if dialog is dismissed
+              ),
+            );
+          },
+        ) ??
+        false; // Return false if dialog is dismissed
   }
 
   void _showSuccessToast(String message) {
-  toastification.show(
-    context: context,
-    type: ToastificationType.success,
-    style: ToastificationStyle.flat, // Simple flat style
-    title: Text(message),
-    alignment: Alignment.topCenter,
-    autoCloseDuration: const Duration(seconds: 3),
-    borderRadius: BorderRadius.circular(12),
-    showProgressBar: true,
-    margin: const EdgeInsets.only(top: 16, left: 16, right: 16),
-  );
-}
+    toastification.show(
+      context: context,
+      type: ToastificationType.success,
+      style: ToastificationStyle.flat, // Simple flat style
+      title: Text(message),
+      alignment: Alignment.topCenter,
+      autoCloseDuration: const Duration(seconds: 3),
+      borderRadius: BorderRadius.circular(12),
+      showProgressBar: true,
+      margin: const EdgeInsets.only(top: 16, left: 16, right: 16),
+    );
+  }
 
   void _showErrorToast(String message) {
     _playSound('audio/error-08-206492.mp3');
@@ -1046,8 +1107,10 @@ class ScannerOverlayPainter extends CustomPainter {
       frameHeight,
     );
 
-    final RRect roundedRect =
-        RRect.fromRectAndRadius(rect, const Radius.circular(20));
+    final RRect roundedRect = RRect.fromRectAndRadius(
+      rect,
+      const Radius.circular(20),
+    );
 
     canvas.drawRRect(roundedRect, borderPaint);
   }

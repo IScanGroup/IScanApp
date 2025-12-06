@@ -106,9 +106,20 @@ class _ProductListScreenState extends State<ProductListScreen> {
   Future<void> _updateStock(Product p, int delta) async {
     if (p.id == null) return;
 
+    // Prevent negative quantities
+    final newQty = p.stockQuantity + delta;
+    if (newQty < 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Quantity cannot be negative'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final newQty = (p.stockQuantity + delta).clamp(0, 1 << 31);
       await _service.updateStock(p.id!, newQty);
       _loadProducts();
     } catch (e) {
@@ -274,26 +285,64 @@ class _ProductListScreenState extends State<ProductListScreen> {
     Product p, {
     bool setAbsolute = false,
   }) async {
+    if (p.id == null) return;
+
     final formKey = GlobalKey<FormState>();
     String qtyText = '';
 
-    final result = await showDialog<bool>(
+    await showDialog<bool>(
       context: context,
+      barrierDismissible: false,
       builder: (context) => AlertDialog(
         title: Text(setAbsolute ? 'Set Quantity' : 'Adjust Quantity'),
         content: Form(
           key: formKey,
-          child: TextFormField(
-            decoration: InputDecoration(
-              labelText: setAbsolute
-                  ? 'New quantity for ${p.name}'
-                  : 'Amount to add (use negative to subtract)',
-            ),
-            keyboardType: TextInputType.number,
-            validator: (v) => (v == null || v.trim().isEmpty)
-                ? 'Required'
-                : (int.tryParse(v) == null ? 'Invalid' : null),
-            onSaved: (v) => qtyText = v!.trim(),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Product: ${p.name}',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Text(
+                'Current quantity: ${p.stockQuantity}',
+                style: const TextStyle(color: Colors.grey),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                decoration: InputDecoration(
+                  labelText: setAbsolute
+                      ? 'New quantity'
+                      : 'Amount to add/subtract',
+                  helperText: setAbsolute
+                      ? 'Enter the exact quantity you want'
+                      : 'Positive numbers add, negative numbers subtract',
+                  border: const OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.numberWithOptions(
+                  signed: !setAbsolute,
+                  decimal: false,
+                ),
+                validator: (v) {
+                  if (v == null || v.trim().isEmpty) return 'Required';
+                  final parsed = int.tryParse(v.trim());
+                  if (parsed == null) return 'Invalid number';
+
+                  if (setAbsolute) {
+                    if (parsed < 0) return 'Quantity cannot be negative';
+                  } else {
+                    // For manual adjust, check if the result would be negative
+                    final resultingQty = p.stockQuantity + parsed;
+                    if (resultingQty < 0) {
+                      return 'Cannot reduce by ${parsed.abs()}. Only ${p.stockQuantity} available.';
+                    }
+                  }
+                  return null;
+                },
+                onSaved: (v) => qtyText = v!.trim(),
+                autofocus: true,
+              ),
+            ],
           ),
         ),
         actions: [
@@ -307,22 +356,37 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 formKey.currentState?.save();
                 final val = int.parse(qtyText);
 
-                final messenger = ScaffoldMessenger.of(context);
-                final navigator = Navigator.of(context);
-
                 try {
                   final newQty = setAbsolute ? val : (p.stockQuantity + val);
-                  await _service.updateStock(p.id!, newQty);
-                  if (mounted) {
-                    navigator.pop(true);
-                    _loadProducts();
-                    messenger.showSnackBar(
-                      const SnackBar(content: Text('Quantity updated')),
+
+                  // Additional safety check (should not be needed with improved validation)
+                  if (newQty < 0) {
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Quantity cannot be negative'),
+                        backgroundColor: Colors.red,
+                      ),
                     );
+                    return;
                   }
+
+                  await _service.updateStock(p.id!, newQty);
+
+                  if (!context.mounted) return;
+
+                  Navigator.of(context).pop(true);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Quantity updated to $newQty'),
+                      backgroundColor: Colors.green,
+                    ),
+                  );
+                  _loadProducts();
                 } catch (e) {
                   if (kDebugMode) print('Update stock error: $e');
-                  messenger.showSnackBar(
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Failed to update quantity')),
                   );
                 }
@@ -333,8 +397,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
         ],
       ),
     );
-
-    if (result == true) _loadProducts();
   }
 
   Widget _buildTile(Product p) {
@@ -409,7 +471,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
             IconButton(
               icon: const Icon(Icons.remove_circle_outline),
               tooltip: 'Decrease by 1',
-              onPressed: () => _updateStock(p, -1),
+              onPressed: p.stockQuantity > 0 ? () => _updateStock(p, -1) : null,
             ),
             IconButton(
               icon: const Icon(Icons.add_circle_outline),
@@ -417,17 +479,53 @@ class _ProductListScreenState extends State<ProductListScreen> {
               onPressed: () => _updateStock(p, 1),
             ),
             PopupMenuButton<int>(
-              onSelected: (v) {
-                if (v == 1) _adjustQuantityDialog(p, setAbsolute: false);
-                if (v == 2) _adjustQuantityDialog(p, setAbsolute: true);
-                if (v == 3) _toggleActive(p);
+              onSelected: (v) async {
+                if (kDebugMode) print('PopupMenu selected: $v');
+                switch (v) {
+                  case 1:
+                    await _adjustQuantityDialog(p, setAbsolute: false);
+                    break;
+                  case 2:
+                    await _adjustQuantityDialog(p, setAbsolute: true);
+                    break;
+                  case 3:
+                    await _toggleActive(p);
+                    break;
+                }
               },
               itemBuilder: (context) => [
-                const PopupMenuItem(value: 1, child: Text('Manual adjust')),
-                const PopupMenuItem(value: 2, child: Text('Set absolute')),
+                const PopupMenuItem(
+                  value: 1,
+                  child: Row(
+                    children: [
+                      Icon(Icons.add_circle_outline, size: 20),
+                      SizedBox(width: 8),
+                      Text('Manual adjust'),
+                    ],
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: 2,
+                  child: Row(
+                    children: [
+                      Icon(Icons.create, size: 20),
+                      SizedBox(width: 8),
+                      Text('Set absolute'),
+                    ],
+                  ),
+                ),
                 PopupMenuItem(
                   value: 3,
-                  child: Text(p.isActive ? 'Deactivate' : 'Activate'),
+                  child: Row(
+                    children: [
+                      Icon(
+                        p.isActive ? Icons.visibility_off : Icons.visibility,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(p.isActive ? 'Deactivate' : 'Activate'),
+                    ],
+                  ),
                 ),
               ],
             ),

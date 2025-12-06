@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../models/product.dart';
 import '../services/product_service.dart';
+import '../widgets/low_stock_notification.dart';
 
 class ProductListScreen extends StatefulWidget {
   const ProductListScreen({super.key});
@@ -15,11 +16,12 @@ class _ProductListScreenState extends State<ProductListScreen> {
   final ProductService _service = ProductService();
   late List<Product> _products;
   late final ScrollController _scrollController;
-  bool _isInitialLoading = true; 
-  bool _isFetching = false; 
+  bool _isInitialLoading = true;
+  bool _isFetching = false;
   final TextEditingController _searchController = TextEditingController();
   List<Product> _filteredProducts = [];
   bool _isSearching = false;
+  final int _lowStockThreshold = 20;
 
   @override
   void initState() {
@@ -55,7 +57,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
       final list = await _service.getAll();
       setState(() {
         _products = list;
-        _filteredProducts = list; 
+        _filteredProducts = list;
       });
     } catch (_) {
     } finally {
@@ -65,9 +67,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
       });
     }
   }
+
   void _filterProducts() {
     final query = _searchController.text.toLowerCase().trim();
-    
+
     if (query.isEmpty) {
       setState(() {
         _filteredProducts = _products;
@@ -81,6 +84,15 @@ class _ProductListScreenState extends State<ProductListScreen> {
         }).toList();
       });
     }
+  }
+
+  List<Product> get _lowStockProducts {
+    return _products
+        .where(
+          (product) =>
+              product.stockQuantity <= _lowStockThreshold && product.isActive,
+        )
+        .toList();
   }
 
   // Clear search method
@@ -362,6 +374,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 ),
               ),
             ),
+            if (!isInactive)
+              LowStockBadge(product: p, threshold: _lowStockThreshold),
+            if (!isInactive && p.stockQuantity <= _lowStockThreshold)
+              const SizedBox(width: 8),
             if (isInactive)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -382,7 +398,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
           ],
         ),
         subtitle: Text(
-          'Barcode: ${p.barcode}\nQty: ${p.stockQuantity} \nPrice: ₱${p.price.toStringAsFixed(2)}',
+          '${p.barcode}\n${p.stockQuantity} units\n₱${p.price.toStringAsFixed(2)}',
           style: TextStyle(color: isInactive ? Colors.grey : null),
         ),
         isThreeLine: true,
@@ -431,13 +447,38 @@ class _ProductListScreenState extends State<ProductListScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Barcode: ${p.barcode}'),
+            Row(
+              children: [
+                const Icon(Icons.qr_code, size: 16, color: Colors.grey),
+                const SizedBox(width: 8),
+                Text('${p.barcode}'),
+              ],
+            ),
             const SizedBox(height: 8),
-            Text('Quantity: ${p.stockQuantity}'),
+            Row(
+              children: [
+                const Icon(Icons.inventory, size: 16, color: Colors.grey),
+                const SizedBox(width: 8),
+                Text('${p.stockQuantity} units'),
+              ],
+            ),
             const SizedBox(height: 8),
-            Text('Price:₱ ${p.price.toStringAsFixed(2)}'),
+            Row(
+              children: [
+                const Icon(Icons.attach_money, size: 16, color: Colors.grey),
+                const SizedBox(width: 8),
+                Text('₱${p.price.toStringAsFixed(2)}'),
+              ],
+            ),
             const SizedBox(height: 8),
-            if (p.description != null) Text('Description: ${p.description}'),
+            if (p.description != null)
+              Row(
+                children: [
+                  const Icon(Icons.description, size: 16, color: Colors.grey),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text('${p.description}')),
+                ],
+              ),
           ],
         ),
         actions: [
@@ -505,7 +546,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
                       vertical: 14,
                     ),
                     prefixIcon: const Icon(Icons.search, color: Colors.grey),
-                    suffixIcon: _isSearching || _searchController.text.isNotEmpty
+                    suffixIcon:
+                        _isSearching || _searchController.text.isNotEmpty
                         ? IconButton(
                             icon: const Icon(Icons.clear, color: Colors.grey),
                             onPressed: _clearSearch,
@@ -518,6 +560,66 @@ class _ProductListScreenState extends State<ProductListScreen> {
             ),
             const SizedBox(height: 8),
 
+            // Low Stock Notifications Section
+            if (!_isSearching && _lowStockProducts.isNotEmpty)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.amber[50],
+                      border: Border(
+                        left: BorderSide(color: Colors.amber[600]!, width: 4),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.warning, color: Colors.amber[700], size: 20),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Low Stock Alerts (${_lowStockProducts.length})',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.amber[800],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  ..._lowStockProducts
+                      .take(3)
+                      .map(
+                        (product) => LowStockNotification(
+                          product: product,
+                          threshold: _lowStockThreshold,
+                          showAsCard: true,
+                        ),
+                      ),
+                  if (_lowStockProducts.length > 3)
+                    Container(
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      child: Text(
+                        'And ${_lowStockProducts.length - 3} more products with low stock...',
+                        style: TextStyle(
+                          color: Colors.amber[700],
+                          fontStyle: FontStyle.italic,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 16),
+                ],
+              ),
+
             if (_isSearching && _filteredProducts.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -526,10 +628,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                   children: [
                     Text(
                       'Search results (${_filteredProducts.length})',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey,
-                      ),
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                     TextButton(
                       onPressed: _clearSearch,
@@ -542,7 +641,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 ),
               ),
             const SizedBox(height: 4),
-            
+
             if (_isFetching) const LinearProgressIndicator(minHeight: 3),
             Expanded(
               child: _isInitialLoading
@@ -553,7 +652,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(
-                                  _isSearching ? Icons.search_off : Icons.inventory_2_outlined,
+                                  _isSearching
+                                      ? Icons.search_off
+                                      : Icons.inventory_2_outlined,
                                   size: 64,
                                   color: Colors.grey,
                                 ),
@@ -582,11 +683,16 @@ class _ProductListScreenState extends State<ProductListScreen> {
                               controller: _scrollController,
                               physics: const AlwaysScrollableScrollPhysics(),
                               padding: const EdgeInsets.only(bottom: 24),
-                              itemCount: _isSearching ? _filteredProducts.length : _products.length,
+                              itemCount: _isSearching
+                                  ? _filteredProducts.length
+                                  : _products.length,
                               separatorBuilder: (context, i) =>
                                   const Divider(height: 1),
-                              itemBuilder: (context, i) =>
-                                  _buildTile(_isSearching ? _filteredProducts[i] : _products[i]),
+                              itemBuilder: (context, i) => _buildTile(
+                                _isSearching
+                                    ? _filteredProducts[i]
+                                    : _products[i],
+                              ),
                             ),
                           )),
             ),

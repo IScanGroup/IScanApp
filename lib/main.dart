@@ -6,11 +6,17 @@ import 'package:IScan/screens/transaction_history.dart';
 import 'package:IScan/screens/product_list.dart';
 import 'screens/splash_screen.dart';
 import 'database/seed_data.dart'; // tala
+import 'services/product_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await DatabaseHelper.instance.database;
   await SeedData.seedDatabase(); // tala
+
+  // Fix any existing negative stock quantities
+  final productService = ProductService();
+  await productService.fixNegativeStock();
+
   runApp(const MyApp());
 }
 

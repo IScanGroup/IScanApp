@@ -135,6 +135,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                   const SizedBox(height: 48),
                   DropdownButtonFormField<String>(
                     initialValue: _selectedSecurityQuestion,
+                    isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Security Question',
                       prefixIcon: Icon(Icons.security),
@@ -144,7 +145,14 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                         .map(
                           (question) => DropdownMenuItem(
                             value: question,
-                            child: Text(question),
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: Text(
+                                question,
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                              ),
+                            ),
                           ),
                         )
                         .toList(),

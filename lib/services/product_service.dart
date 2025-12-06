@@ -11,12 +11,8 @@ class ProductService {
 
   Future<Product?> getById(int id) async {
     final db = await _dbHelper.database;
-    final maps = await db.query(
-      'products',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
-    
+    final maps = await db.query('products', where: 'id = ?', whereArgs: [id]);
+
     if (maps.isNotEmpty) {
       return Product.fromMap(maps.first);
     }
@@ -30,7 +26,7 @@ class ProductService {
       where: 'barcode = ?',
       whereArgs: [barcode],
     );
-    
+
     if (maps.isNotEmpty) {
       return Product.fromMap(maps.first);
     }
@@ -66,21 +62,29 @@ class ProductService {
 
   Future<int> updateStock(int productId, int newQuantity) async {
     final db = await _dbHelper.database;
+    // Ensure stock never goes below 0
+    final safeQuantity = newQuantity.clamp(0, double.infinity).toInt();
     return await db.update(
       'products',
-      {'stock_quantity': newQuantity},
+      {'stock_quantity': safeQuantity},
       where: 'id = ?',
       whereArgs: [productId],
     );
   }
 
+  Future<int> fixNegativeStock() async {
+    final db = await _dbHelper.database;
+    return await db.update(
+      'products',
+      {'stock_quantity': 0},
+      where: 'stock_quantity < ?',
+      whereArgs: [0],
+    );
+  }
+
   Future<int> delete(int id) async {
     final db = await _dbHelper.database;
-    return await db.delete(
-      'products',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return await db.delete('products', where: 'id = ?', whereArgs: [id]);
   }
 
   Future<int> softDelete(int id) async {

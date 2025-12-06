@@ -262,6 +262,12 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
 
       if (quantity != null && quantity > 0) {
         await _addOrUpdateSaleItem(product, quantity, existingItemIndex);
+
+        // Check for low stock after adding item and show alert
+        final remainingStock = product.stockQuantity - quantity;
+        if (remainingStock <= 20 && remainingStock > 0) {
+          _showLowStockAlert(product, remainingStock);
+        }
       }
     } catch (e) {
       _showErrorToast('Error scanning product: $e');
@@ -1080,6 +1086,25 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
       title: Text(message),
       alignment: Alignment.topCenter,
       autoCloseDuration: const Duration(seconds: 4),
+      borderRadius: BorderRadius.circular(12),
+      showProgressBar: true,
+      margin: const EdgeInsets.only(top: 16, left: 16, right: 16),
+    );
+  }
+
+  void _showLowStockAlert(Product product, int remainingStock) {
+    final isVeryLow = remainingStock <= 5;
+
+    toastification.show(
+      context: context,
+      type: ToastificationType.warning,
+      style: ToastificationStyle.fillColored,
+      title: Text(isVeryLow ? 'Very Low Stock!' : 'Low Stock Warning'),
+      description: Text(
+        '${product.name} has only $remainingStock units left in stock',
+      ),
+      alignment: Alignment.topCenter,
+      autoCloseDuration: const Duration(seconds: 6),
       borderRadius: BorderRadius.circular(12),
       showProgressBar: true,
       margin: const EdgeInsets.only(top: 16, left: 16, right: 16),

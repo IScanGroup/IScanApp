@@ -6,6 +6,7 @@ import '../models/auth.dart';
 import '../services/app_settings_service.dart';
 import '../services/auth_service.dart';
 import '../utils/screen_security.dart';
+import 'mainMenu.dart';
 
 class FirstTimeSetupScreen extends StatefulWidget {
   const FirstTimeSetupScreen({super.key});
@@ -111,7 +112,9 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
 
       // Navigate to main app
       if (!mounted) return;
-      Navigator.of(context).pushReplacementNamed('/home');
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => const MainMenuScreen()),
+      );
     } catch (e) {
       if (!mounted) return;
 
